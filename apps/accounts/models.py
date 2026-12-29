@@ -44,3 +44,7 @@ class User(AbstractUser):
     REQUIRED_FIELDS = []
 
     objects = UserManager()
+
+    def get_role(self, organization):
+        """Rôle de l'utilisateur dans l'organisation, ou None s'il n'en est pas membre."""
+        return self.memberships.filter(organization=organization).values_list('role', flat=True).first()
