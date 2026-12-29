@@ -1,6 +1,6 @@
 # TicketFlow
 
-**Système de gestion de tickets de support client multi-tenant** — API REST construite avec Django 5.x et Django REST Framework.
+**Système de gestion de tickets de support client multi-tenant** — API REST construite avec Django 6 et Django REST Framework.
 
 TicketFlow permet à plusieurs organisations d'utiliser une seule instance pour gérer leurs tickets de support. Chaque organisation dispose de son espace isolé avec ses propres agents, clients et tickets — le tout exposé via une API REST propre, documentée en OpenAPI, et prête à être consommée par n'importe quel frontend.
 
@@ -13,7 +13,7 @@ Les PME et startups ont besoin de centraliser les demandes de support de leurs u
 | Critère | Zendesk | Freshdesk | TicketFlow |
 |---------|---------|-----------|------------|
 | Modèle | SaaS propriétaire | SaaS propriétaire | Open-source, self-hosted |
-| Multi-tenant | Oui (SaaS natif) | Oui (SaaS natif) | Oui (shared DB, schema isolation) |
+| Multi-tenant | Oui (SaaS natif) | Oui (SaaS natif) | Oui (base et tables partagées, données filtrées par organisation) |
 | API REST | Oui | Oui | Oui — API-first |
 | Prix | $19-115/agent/mois | $15-79/agent/mois | Gratuit |
 | Personnalisation | Limitée | Limitée | Totale (code source) |
@@ -23,7 +23,7 @@ Les PME et startups ont besoin de centraliser les demandes de support de leurs u
 | Couche | Technologie |
 |--------|-------------|
 | Langage | Python 3.12+ |
-| Framework | Django 5.x + DRF 3.15+ |
+| Framework | Django 6.0 + DRF 3.17 |
 | Auth | Simple JWT (access + refresh + rotation + blacklist) |
 | Docs API | drf-spectacular (OpenAPI 3.0, Swagger UI, Redoc) |
 | Filtrage | django-filter |
@@ -31,8 +31,8 @@ Les PME et startups ont besoin de centraliser les demandes de support de leurs u
 | Cache / Broker | Redis 7 |
 | Tâches async | Celery 5.x |
 | Containerisation | Docker + docker-compose |
-| CI | GitHub Actions (ruff + pytest + check --deploy) |
-| Tests | pytest + pytest-django + Factory Boy |
+| CI | GitHub Actions (ruff, migrations, pytest sur PostgreSQL, check --deploy, docker compose) |
+| Tests | pytest + pytest-django |
 | Linting | ruff |
 
 ## Architecture
@@ -52,19 +52,22 @@ ticketflow/
 ├── config/
 │   ├── settings/
 │   │   ├── base.py
-│   │   ├── development.py
+│   │   ├── development.py # SQLite, emails dans la console, sans Redis
+│   │   ├── docker.py      # développement avec docker compose
+│   │   ├── test.py
 │   │   └── production.py
 │   ├── urls.py
 │   ├── celery.py
 │   └── wsgi.py
 ├── apps/
-│   ├── accounts/          # CustomUser (email-based), JWT auth
+│   ├── accounts/          # User (connexion par email), JWT, mot de passe oublié
 │   ├── organizations/     # Organization, Membership, invitations
-│   └── tickets/           # Ticket, Comment, TicketHistory, state machine
+│   └── tickets/           # Tickets, commentaires, historique, notifications, dashboard
 ├── manage.py
 ├── Dockerfile
 ├── docker-compose.yml
-├── requirements.txt
+├── requirements.txt       # dépendances de l'application
+├── requirements-dev.txt   # + tests et linting
 ├── pytest.ini
 ├── .env.example
 └── .github/workflows/ci.yml
@@ -85,45 +88,70 @@ Un utilisateur peut appartenir à plusieurs organisations avec des rôles diffé
 ### Workflow des tickets
 
 ```
-NEW → OPEN → PENDING → RESOLVED → CLOSED
-         ↑       ↓
-         └───────┘
+NEW ──→ OPEN ←──→ PENDING
+          │ ↑         │
+          ↓ │         ↓
+         RESOLVED ←───┘
+             │
+             ↓
+          CLOSED
 ```
 
 Les transitions sont contrôlées par une machine à états (`state_machine.py`). Toute transition invalide est rejetée par l'API avec un message explicite.
 
+Le client peut rouvrir son ticket résolu, qui est sinon fermé automatiquement après 7 jours. Un admin peut rouvrir un ticket fermé. Une réponse publique du client sur un ticket en attente le repasse en `OPEN`.
+
 ## Installation
 
-### Prérequis
+### Avec Docker
 
-- Docker & docker-compose
-- Git
-
-### Lancement
+Lance l'API, PostgreSQL, Redis, le worker Celery et le planificateur Celery beat.
 
 ```bash
 # Cloner le repo
-git clone https://github.com/<votre-username>/ticketflow.git
+git clone https://github.com/dash201/ticketflow.git
 cd ticketflow
 
-# Copier la config environnement
-cp .env.example .env
-
-# Lancer les services (web + PostgreSQL + Redis)
-docker-compose up -d --build
-
-# Appliquer les migrations
-docker-compose exec web python manage.py migrate
+# Lancer les services (les migrations sont appliquées au démarrage)
+docker compose up --build --detach --wait
 
 # Charger les données de démo
-docker-compose exec web python manage.py seed
+docker compose exec web python manage.py seed
 
 # L'API est accessible sur http://localhost:8000/api/v1/
 ```
 
+### Sans Docker
+
+Python 3.12+ suffit : la base est un fichier SQLite et les emails s'affichent dans la console.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env             # puis choisir une SECRET_KEY
+python manage.py migrate
+python manage.py seed
+python manage.py runserver
+```
+
 ### Données de démo
 
-La commande `manage.py seed` crée 2 organisations avec des tickets, agents et clients pré-configurés pour tester immédiatement l'API.
+La commande `manage.py seed` crée 2 organisations (`acme` et `globex`) avec un admin, 2 agents, 2 clients et des tickets dans chaque statut. Elle affiche les emails et le mot de passe des comptes, et refuse de s'exécuter en production.
+
+### Tests
+
+```bash
+pytest          # SQLite
+pytest --cov    # avec la couverture
+ruff check .
+```
+
+Pour lancer les tests sur PostgreSQL avec Docker :
+
+```bash
+docker compose run --rm --user root -e TEST_DATABASE=postgresql -e DJANGO_SETTINGS_MODULE=config.settings.test web sh -c "pip install -r requirements-dev.txt && pytest"
+```
 
 ## Endpoints API
 
@@ -131,6 +159,22 @@ Tous les endpoints sont préfixés par `/api/v1/`. La documentation interactive 
 
 - **Swagger UI** : `http://localhost:8000/api/docs/`
 - **Redoc** : `http://localhost:8000/api/redoc/`
+
+| Endpoint | Rôle |
+|----------|------|
+| `auth/register/`, `auth/login/`, `auth/refresh/`, `auth/logout/` | Compte et session |
+| `auth/me/`, `auth/change-password/` | Profil et mot de passe |
+| `auth/password-reset/`, `auth/password-reset/confirm/` | Mot de passe oublié |
+| `organizations/`, `organizations/{slug}/` | Organisations de l'utilisateur |
+| `organizations/{slug}/members/`, `.../invite/`, `.../invitations/` | Membres et invitations |
+| `invitations/accept/` | Accepter une invitation |
+| `organizations/{slug}/tickets/`, `.../tickets/{number}/` | Tickets : filtres, recherche, tri, pagination |
+| `.../tickets/{number}/status/`, `.../tickets/{number}/assign/` | Workflow et assignation |
+| `.../tickets/{number}/comments/`, `.../tickets/{number}/history/` | Commentaires et historique |
+| `organizations/{slug}/tickets/export/` | Export CSV (agents et admins) |
+| `organizations/{slug}/dashboard/` | Statistiques (admins) |
+
+Une organisation dont on n'est pas membre répond 404, pour ne pas révéler qu'elle existe. Un rôle insuffisant répond 403.
 
 
 ## Documentation technique
