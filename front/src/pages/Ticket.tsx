@@ -27,6 +27,9 @@ export function TicketPage() {
   }
   if (!ticket) return error ? <ErrorNotice error={error} /> : <Loading />
 
+  // Le nouveau statut s'affiche dès le clic. Si l'API le refuse, l'ancien revient avec l'erreur.
+  const status = action.isPending && action.variables.type === 'status' ? action.variables.status : ticket.status
+
   return (
     <article>
       <title>{`${ticket.reference} ${ticket.subject} | TicketFlow`}</title>
@@ -36,9 +39,9 @@ export function TicketPage() {
         <h1>{ticket.subject}</h1>
       </header>
       <StatusLine
-        status={ticket.status}
-        visited={visitedStatuses(ticket.status, ticket.timeline)}
-        targets={allowedTargets(ticket.status, {
+        status={status}
+        visited={visitedStatuses(status, ticket.timeline)}
+        targets={allowedTargets(status, {
           role: organization.role, isAuthor: ticket.created_by?.id === user.id,
         })}
         disabled={action.isPending}

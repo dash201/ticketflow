@@ -151,6 +151,12 @@ class FollowTests(PublicAPITestCase):
         self.assertEqual((data['reference'], data['status']), ('TF-001', 'NEW'))
         self.assertEqual((data['subject'], data['guest_name']), ('Colis perdu', 'Zoé Martin'))
 
+    def test_pages_left_open_are_not_blocked(self):
+        """Chaque page relit le ticket toutes les 5 secondes, et une entreprise partage une adresse IP."""
+        _, url = self.open_ticket()
+        answers = {self.client.get(url).status_code for _ in range(120)}  # 10 pages pendant une minute
+        self.assertEqual(answers, {200})
+
     def test_wrong_link_is_refused(self):
         ticket, url = self.open_ticket()
         other = self.create_ticket()

@@ -22,7 +22,7 @@ Permettre à un client de suivre ses demandes, avec ou sans compte, à un agent 
 | `/organizations/{slug}/dashboard` | Statistiques | Admin |
 | `/organizations/{slug}/members` | Rôles, invitations et formulaire public (lien à copier, ouvrir ou fermer) | Admin |
 
-Hors périmètre pour l'instant : mode sombre, version anglaise, temps réel, page de profil, réglages de l'organisation (sauf le formulaire public), modification du texte d'un ticket ou d'un commentaire, suppressions.
+Hors périmètre pour l'instant : mode sombre, version anglaise, mise à jour instantanée (WebSocket), page de profil, réglages de l'organisation (sauf le formulaire public), modification du texte d'un ticket ou d'un commentaire, suppressions.
 
 ## Principe visuel : la ligne de statut
 
@@ -38,6 +38,12 @@ Le statut d'un ticket est une ligne avec des arrêts. Elle montre les étapes d�
 | React Router | Les filtres vivent dans l'URL : une liste filtrée se partage | |
 | CSS Modules | Style propre au projet, sans dépendance | Bibliothèque de composants |
 | Vitest et Playwright | Règles testées seules, parcours complet testé dans un vrai navigateur avec la vraie API | |
+
+## Données à jour
+
+La liste, le ticket et la page de suivi relisent l'API toutes les 5 secondes, et dès qu'on revient sur l'onglet. Un onglet caché ne demande rien. Son propre changement de statut s'affiche dès le clic, puis l'ancien statut revient si l'API refuse.
+
+Un WebSocket serait immédiat, mais demanderait un serveur de plus à faire tourner. Pour du support, quelques secondes suffisent.
 
 ## Clients sans compte
 

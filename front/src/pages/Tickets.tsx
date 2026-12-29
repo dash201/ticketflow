@@ -32,7 +32,7 @@ export function TicketsPage() {
   const isFiltered = Boolean(filters.status.length || filters.priority.length || filters.assigned || filters.search)
 
   function list() {
-    if (error) {
+    if (error && !data) { // une relecture qui échoue laisse la liste affichée
       return (
         <>
           <ErrorNotice error={error} />

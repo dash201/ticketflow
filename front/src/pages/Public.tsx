@@ -84,6 +84,9 @@ export function GuestTicketPage() {
   }
   if (!ticket) return <PublicPage>{error ? <ErrorNotice error={error} /> : <Loading />}</PublicPage>
 
+  // Le nouveau statut s'affiche dès le clic. Si l'API le refuse, l'ancien revient avec l'erreur.
+  const status = action.isPending && action.variables.type === 'status' ? action.variables.status : ticket.status
+
   return (
     <PublicPage>
       <article>
@@ -93,9 +96,9 @@ export function GuestTicketPage() {
           <h1>{ticket.subject}</h1>
         </header>
         <StatusLine
-          status={ticket.status}
-          visited={visitedStatuses(ticket.status, ticket.timeline)}
-          targets={allowedTargets(ticket.status, { role: 'CLIENT', isAuthor: true })}
+          status={status}
+          visited={visitedStatuses(status, ticket.timeline)}
+          targets={allowedTargets(status, { role: 'CLIENT', isAuthor: true })}
           disabled={action.isPending}
           onChange={(status) => action.mutate({ type: 'status', status })}
         />

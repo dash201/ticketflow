@@ -11,6 +11,9 @@ import type {
 
 const MAX = { page_size: 100 }
 
+/** Données que d'autres modifient pendant qu'on les regarde : relues seules, sauf onglet caché. */
+const LIVE = { staleTime: 0, refetchInterval: 5_000 }
+
 // ─── Compte ──────────────────────────────────────────────
 export function useLogin() {
   return useMutation({
@@ -162,6 +165,7 @@ export const useDashboard = (slug: string) =>
 // ─── Tickets ─────────────────────────────────────────────
 export const useTickets = (slug: string, filters: Filters, userId: string) =>
   useQuery({
+    ...LIVE,
     queryKey: ['org', slug, 'tickets', filters],
     placeholderData: keepPreviousData, // l'ancienne page reste affichée pendant le chargement
     queryFn: async () => {
@@ -202,7 +206,8 @@ const ticketOptions = (slug: string, number: number) =>
       )) as TicketDetail,
   })
 
-export const useTicket = (slug: string, number: number) => useQuery(ticketOptions(slug, number))
+export const useTicket = (slug: string, number: number) =>
+  useQuery({ ...ticketOptions(slug, number), ...LIVE })
 
 const refreshTickets = (client: QueryClient, slug: string) =>
   Promise.all(
@@ -275,6 +280,7 @@ const guestKey = (token: string) => ['guest', token]
 
 export const useGuestTicket = (token: string) =>
   useQuery({
+    ...LIVE,
     queryKey: guestKey(token),
     queryFn: (): Promise<GuestTicket> =>
       unwrap(api.GET('/api/v1/public/tickets/{token}/', { params: { path: { token } } })),
@@ -289,7 +295,11 @@ export function useGuestAction(token: string) {
       action.type === 'comment'
         ? unwrap(api.POST('/api/v1/public/tickets/{token}/comments/', { params, body: { body: action.body } }))
         : unwrap(api.PATCH('/api/v1/public/tickets/{token}/status/', { params, body: { status: action.status } })),
-    onSuccess: (ticket) => client.setQueryData(guestKey(token), ticket),
+    onSuccess: async (ticket) => {
+      // Une relecture partie avant l'action ramènerait l'ancien état.
+      await client.cancelQueries({ queryKey: guestKey(token) })
+      client.setQueryData(guestKey(token), ticket)
+    },
     onError: () => client.invalidateQueries({ queryKey: guestKey(token) }),
   })
 }

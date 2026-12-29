@@ -75,6 +75,7 @@ class GuestTicketMixin:
 class GuestTicketView(GuestTicketMixin, PublicView):
     """Affiche le ticket à la personne qui l'a envoyé."""
 
+    throttle_scope = 'public_follow'
     serializer_class = GuestTicketSerializer
 
     def get(self, request, *args, **kwargs):

@@ -92,7 +92,8 @@ REST_FRAMEWORK = {
         'user': '120/min',
         'refresh': '60/min',
         'password_reset': '5/hour',
-        'public': '60/min',          # suivi d'un ticket sans compte
+        'public': '60/min',          # accès sans compte
+        'public_follow': '300/min',  # suivi d'un ticket : la page le relit toutes les 5 secondes
         'public_ticket': '10/hour',  # formulaire public, contre le spam
     },
 

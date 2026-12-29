@@ -206,3 +206,53 @@ test('le texte écrit pendant un envoi n’est pas effacé', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Répondre' })).toBeEnabled()
   await expect(reply).toHaveValue('Deuxième message.')
 })
+
+test('une page ouverte suit les changements faits par les autres', async ({ page, browser }) => {
+  const email = 'lea@example.com'
+  await page.goto('/aide/acme')
+  await page.getByLabel('Votre nom').fill('Léa Petit')
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Sujet').fill('Suivi en direct')
+  await page.getByLabel('Votre demande').fill('Où en est ma commande ?')
+  await page.getByRole('button', { name: 'Envoyer la demande' }).click()
+  await expect(page.getByRole('heading', { name: 'Demande envoyée' })).toBeVisible()
+  await page.goto(await linkSentTo(email, '/suivi/'))
+
+  const context = await browser.newContext()
+  const agent = await context.newPage()
+  await login(agent, 'agent2@acme.example.com')
+  const colleague = await context.newPage() // la liste, dans un autre onglet
+  await colleague.goto('/organizations/acme/tickets')
+  const row = colleague.locator('tbody tr', { hasText: 'Suivi en direct' })
+  await expect(row).toContainText('Nouveau')
+
+  await agent.getByRole('link', { name: 'Suivi en direct' }).click()
+  await agent.getByRole('button', { name: 'Passer à Ouvert' }).click()
+  const current = (tab: typeof page) => tab.getByRole('list', { name: 'Statut du ticket' }).locator('[aria-current=step]')
+  await expect(current(page)).toHaveText('Ouvert', { timeout: 10_000 })
+  await expect(row).toContainText('Ouvert', { timeout: 10_000 })
+
+  await page.getByLabel('Votre réponse').fill('Merci !')
+  await page.getByRole('button', { name: 'Répondre' }).click()
+  await expect(agent.getByRole('list', { name: 'Conversation' })).toContainText('Merci !', { timeout: 10_000 })
+  await context.close()
+})
+
+test('le nouveau statut s’affiche dès le clic, et revient en arrière si l’API refuse', async ({ page }) => {
+  await login(page, 'admin@globex.example.com')
+  await page.goto('/organizations/globex/tickets?status=OPEN')
+  await page.locator('tbody tr').first().getByRole('link').click()
+  const current = page.getByRole('list', { name: 'Statut du ticket' }).locator('[aria-current=step]')
+  await expect(current).toHaveText('Ouvert')
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/status/', async (route) => {
+    await held
+    await route.fulfill({ status: 400, json: { detail: 'Changement refusé.' }, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  await page.getByRole('button', { name: 'Passer à Résolu' }).click()
+  await expect(current).toHaveText('Résolu')
+  release()
+  await expect(page.getByRole('alert')).toContainText('Changement refusé.')
+  await expect(current).toHaveText('Ouvert')
+})
