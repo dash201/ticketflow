@@ -99,7 +99,9 @@ class MemberDetailView(
 
     def perform_update(self, serializer):
         role = serializer.validated_data.get('role', serializer.instance.role)
-        services.change_role(membership=serializer.instance, role=role)
+        services.change_role(
+            membership=serializer.instance, role=role, changed_by=self.request.user
+        )
 
     def perform_destroy(self, instance):
         services.remove_member(membership=instance, removed_by=self.request.user)

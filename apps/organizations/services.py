@@ -11,6 +11,7 @@ from django.utils.text import slugify
 from rest_framework.exceptions import ValidationError
 
 from apps.accounts.models import User
+from apps.tickets.services import STAFF_ROLES, release_tickets
 
 from .models import Invitation, Membership, Organization
 
@@ -38,20 +39,29 @@ def create_organization(*, owner: User, name: str, slug: str = '', auto_assign: 
     return organization
 
 
-def change_role(*, membership: Membership, role: str) -> Membership:
+@transaction.atomic
+def change_role(*, membership: Membership, role: str, changed_by: User) -> Membership:
     if membership.user_id == membership.organization.owner_id and role != Membership.Role.ADMIN:
         raise ValidationError({'role': "Le propriétaire de l'organisation reste toujours admin."})
     membership.role = role
     membership.save(update_fields=['role'])
+    if role not in STAFF_ROLES:
+        release_tickets(
+            organization=membership.organization, agent=membership.user, changed_by=changed_by
+        )
     return membership
 
 
+@transaction.atomic
 def remove_member(*, membership: Membership, removed_by: User) -> None:
     """Retire un membre de l'organisation. Son compte n'est pas supprimé."""
     if membership.user_id == removed_by.pk:
         raise ValidationError({'detail': 'Vous ne pouvez pas vous retirer vous-même.'})
     if membership.user_id == membership.organization.owner_id:
         raise ValidationError({'detail': "Le propriétaire de l'organisation ne peut pas être retiré."})
+    release_tickets(
+        organization=membership.organization, agent=membership.user, changed_by=removed_by
+    )
     membership.delete()
 
 
