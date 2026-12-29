@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from . import services
 from .serializers import (
@@ -10,6 +11,7 @@ from .serializers import (
     PasswordResetConfirmSerializer,
     PasswordResetSerializer,
     ProfileSerializer,
+    RefreshSerializer,
     RegisterResponseSerializer,
     RegisterSerializer,
     TokenPairSerializer,
@@ -37,6 +39,15 @@ class RegisterView(generics.GenericAPIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+
+class RefreshView(TokenRefreshView):
+    """Renouvelle les tokens. Le refresh token reçu ne peut plus servir ensuite."""
+
+    serializer_class = RefreshSerializer
+    # Une limite à part : une équipe entière peut partager la même adresse IP.
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = 'refresh'
 
 
 class LogoutView(generics.GenericAPIView):

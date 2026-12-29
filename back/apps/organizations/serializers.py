@@ -11,7 +11,7 @@ SETTINGS_FIELDS = ('auto_assign', 'logo_url', 'timezone', 'language')
 
 class OrganizationSerializer(serializers.ModelSerializer):
     # Rôle de l'utilisateur connecté, fourni par Organization.objects.for_user().
-    role = serializers.CharField(read_only=True)
+    role = serializers.ChoiceField(choices=Membership.Role.choices, read_only=True)
 
     class Meta:
         model = Organization

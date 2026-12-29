@@ -89,7 +89,8 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '100/hour',
-        'user': '1000/day',
+        'user': '120/min',
+        'refresh': '60/min',
         'password_reset': '5/hour',
     },
 
@@ -202,5 +203,8 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,  # sépare les champs à envoyer de ceux reçus
-    'ENUM_NAME_OVERRIDES': {'TicketStatusEnum': 'apps.tickets.models.Ticket.Status'},
+    'ENUM_NAME_OVERRIDES': {
+        'TicketStatusEnum': 'apps.tickets.models.Ticket.Status',
+        'RoleEnum': 'apps.organizations.models.Membership.Role',
+    },
 }
