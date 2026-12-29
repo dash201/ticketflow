@@ -1,10 +1,33 @@
-from rest_framework import generics, permissions, status
+from django.shortcuts import get_object_or_404
+from rest_framework import generics, mixins, permissions, status
 from rest_framework.response import Response
 
 from . import services
-from .models import Organization
-from .permissions import IsOrgAdmin
-from .serializers import CreateOrganizationSerializer, OrganizationSerializer
+from .models import Membership, Organization
+from .permissions import IsOrgAdmin, IsOrgStaff
+from .serializers import (
+    AcceptInvitationSerializer,
+    CreateOrganizationSerializer,
+    InvitationSerializer,
+    InviteSerializer,
+    MembershipSerializer,
+    OrganizationSerializer,
+)
+
+
+class OrganizationScopedMixin:
+    """Charge dans `self.organization` l'organisation de l'URL et y vérifie les permissions.
+
+    Toute vue située sous /organizations/{slug}/ doit l'utiliser et filtrer ses données
+    par `self.organization`. Un non-membre reçoit une 404.
+    """
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        self.organization = get_object_or_404(
+            Organization.objects.for_user(request.user), slug=kwargs['slug']
+        )
+        self.check_object_permissions(request, self.organization)
 
 
 class OrganizationListCreateView(generics.ListCreateAPIView):
@@ -43,3 +66,95 @@ class OrganizationDetailView(generics.RetrieveUpdateAPIView):
         if self.request.method == 'PATCH':
             return [permissions.IsAuthenticated(), IsOrgAdmin()]
         return super().get_permissions()
+
+
+class MemberListView(OrganizationScopedMixin, generics.ListAPIView):
+    """Liste les membres de l'organisation."""
+
+    permission_classes = (permissions.IsAuthenticated, IsOrgStaff)
+    serializer_class = MembershipSerializer
+    filterset_fields = ('role',)
+    search_fields = ('user__email', 'user__first_name', 'user__last_name')
+    ordering_fields = ('joined_at', 'role')
+
+    def get_queryset(self):
+        return self.organization.memberships.select_related('user').order_by('joined_at', 'pk')
+
+
+class MemberDetailView(
+    OrganizationScopedMixin, mixins.UpdateModelMixin, generics.DestroyAPIView
+):
+    """Change le rôle d'un membre, ou le retire de l'organisation."""
+
+    permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
+    serializer_class = MembershipSerializer
+
+    def get_queryset(self):
+        return Membership.objects.filter(organization=self.organization).select_related(
+            'user', 'organization'
+        )
+
+    def patch(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)
+
+    def perform_update(self, serializer):
+        role = serializer.validated_data.get('role', serializer.instance.role)
+        services.change_role(membership=serializer.instance, role=role)
+
+    def perform_destroy(self, instance):
+        services.remove_member(membership=instance, removed_by=self.request.user)
+
+
+class InviteView(OrganizationScopedMixin, generics.GenericAPIView):
+    """Ajoute un compte existant à l'organisation, ou envoie une invitation par email."""
+
+    permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
+    serializer_class = InviteSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        result = services.invite_member(
+            organization=self.organization, invited_by=request.user, **serializer.validated_data
+        )
+        if isinstance(result, Membership):
+            data = {'membership': MembershipSerializer(result).data}
+        else:
+            data = {'invitation': InvitationSerializer(result).data}
+        return Response(data, status=status.HTTP_201_CREATED)
+
+
+class InvitationListView(OrganizationScopedMixin, generics.ListAPIView):
+    """Liste les invitations en attente, y compris celles qui ont expiré."""
+
+    permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
+    serializer_class = InvitationSerializer
+
+    def get_queryset(self):
+        return self.organization.invitations.order_by('-created_at', 'pk')
+
+
+class InvitationDetailView(OrganizationScopedMixin, generics.DestroyAPIView):
+    """Annule une invitation en attente."""
+
+    permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
+    serializer_class = InvitationSerializer
+
+    def get_queryset(self):
+        return self.organization.invitations.select_related('organization')
+
+
+class AcceptInvitationView(generics.GenericAPIView):
+    """Fait entrer l'utilisateur connecté dans l'organisation qui l'a invité."""
+
+    serializer_class = AcceptInvitationSerializer
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        organization = services.accept_invitation(
+            token=serializer.validated_data['token'], user=request.user
+        )
+        # Relue via for_user pour inclure le rôle obtenu.
+        organization = Organization.objects.for_user(request.user).get(pk=organization.pk)
+        return Response(OrganizationSerializer(organization).data)

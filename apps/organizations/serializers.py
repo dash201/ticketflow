@@ -1,6 +1,9 @@
 from rest_framework import serializers
 
-from .models import Organization
+from apps.accounts.models import User
+from apps.accounts.serializers import UserSerializer
+
+from .models import Invitation, Membership, Organization
 
 
 class OrganizationSerializer(serializers.ModelSerializer):
@@ -26,3 +29,29 @@ class CreateOrganizationSerializer(serializers.ModelSerializer):
         if Organization.objects.filter(slug=slug).exists():
             raise serializers.ValidationError('Ce slug est déjà pris.')
         return slug
+
+
+class MembershipSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+
+    class Meta:
+        model = Membership
+        fields = ('id', 'user', 'role', 'joined_at')
+
+
+class InvitationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Invitation
+        fields = ('id', 'email', 'role', 'created_at', 'expires_at')
+
+
+class InviteSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+    role = serializers.ChoiceField(choices=Invitation.Role)
+
+    def validate_email(self, value):
+        return User.objects.normalize_email(value)
+
+
+class AcceptInvitationSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=100)

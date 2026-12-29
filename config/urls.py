@@ -17,8 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.organizations.views import AcceptInvitationView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/auth/', include('apps.accounts.urls')),
     path('api/v1/organizations/', include('apps.organizations.urls')),
+    path('api/v1/invitations/accept/', AcceptInvitationView.as_view(), name='accept-invitation'),
 ]

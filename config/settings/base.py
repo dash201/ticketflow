@@ -173,3 +173,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# ─── FRONTEND ─────────────────────────────────────────────
+# Base des liens envoyés par email (ex. {FRONTEND_URL}/invitations/{token})
+FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173').rstrip('/')

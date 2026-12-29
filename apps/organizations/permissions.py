@@ -3,10 +3,21 @@ from rest_framework.permissions import BasePermission
 from .models import Membership
 
 
-class IsOrgAdmin(BasePermission):
-    """Réserve l'accès aux ADMIN de l'organisation consultée."""
+class OrgRolePermission(BasePermission):
+    """Vérifie le rôle de l'utilisateur dans l'organisation de l'objet, ou dans l'objet lui-même."""
 
-    message = "Seul un admin de l'organisation peut faire cette action."
+    roles = ()
 
     def has_object_permission(self, request, view, obj):
-        return request.user.get_role(obj) == Membership.Role.ADMIN
+        organization = getattr(obj, 'organization', obj)
+        return request.user.get_role(organization) in self.roles
+
+
+class IsOrgAdmin(OrgRolePermission):
+    message = "Seul un admin de l'organisation peut faire cette action."
+    roles = (Membership.Role.ADMIN,)
+
+
+class IsOrgStaff(OrgRolePermission):
+    message = "Seuls les agents et les admins de l'organisation peuvent faire cette action."
+    roles = (Membership.Role.ADMIN, Membership.Role.AGENT)

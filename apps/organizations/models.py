@@ -84,3 +84,44 @@ class Membership(models.Model):
 
     def __str__(self):
         return f'{self.user} – {self.organization} ({self.role})'
+
+
+class Invitation(models.Model):
+    """Invitation en attente, envoyée à un email sans compte. Supprimée une fois utilisée."""
+
+    class Role(models.TextChoices):
+        AGENT = 'AGENT', 'Agent'
+        CLIENT = 'CLIENT', 'Client'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name='invitations',
+        verbose_name='organisation',
+    )
+    email = models.EmailField('adresse email')
+    role = models.CharField('rôle', max_length=10, choices=Role)
+    # Seule l'empreinte est stockée : une fuite de la base ne permet pas d'utiliser les liens.
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='+',
+        verbose_name='invité par',
+    )
+    created_at = models.DateTimeField('créée le', auto_now_add=True)
+    expires_at = models.DateTimeField('expire le')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('organization', 'email'), name='invitation_unique_organization_email'
+            ),
+            models.CheckConstraint(
+                condition=models.Q(role__in=('AGENT', 'CLIENT')), name='invitation_role_valid'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.email} – {self.organization} ({self.role})'
