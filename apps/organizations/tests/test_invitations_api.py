@@ -33,21 +33,32 @@ class InvitationAPITestCase(OrganizationAPITestCase):
 
 
 class InviteTests(InvitationAPITestCase):
-    def test_existing_user_becomes_a_member_directly(self):
+    def test_existing_user_must_accept_before_becoming_a_member(self):
         bob = User.objects.create_user(email='bob@example.com')
 
         response = self.invite('Bob@Example.com')
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.json()['membership']['user']['email'], 'bob@example.com')
+        self.assertEqual(mail.outbox[0].to, ['bob@example.com'])
+        self.assertIsNone(bob.get_role(self.acme))
+
+        self.accept(self.sent_token(), bob)
         self.assertEqual(bob.get_role(self.acme), Role.AGENT)
-        self.assertFalse(Invitation.objects.exists())
+
+    def test_response_does_not_reveal_whether_the_email_has_an_account(self):
+        User.objects.create_user(email='bob@example.com')
+
+        with_account = self.invite('bob@example.com')
+        without_account = self.invite('eve@example.com')
+
+        self.assertEqual(with_account.status_code, without_account.status_code)
+        self.assertEqual(set(with_account.json()), set(without_account.json()))
 
     def test_unknown_email_receives_an_invitation(self):
         response = self.invite('Bob@Example.com', 'CLIENT')
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        data = response.json()['invitation']
+        data = response.json()
         self.assertEqual((data['email'], data['role']), ('bob@example.com', 'CLIENT'))
         self.assertEqual(mail.outbox[0].to, ['bob@example.com'])
         self.assertIn('Acme', mail.outbox[0].subject)
@@ -178,11 +189,3 @@ class AcceptInvitationTests(InvitationAPITestCase):
         response = self.accept(self.sent_token(), None)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-
-    def test_direct_membership_replaces_a_pending_invitation(self):
-        self.client.force_authenticate(self.alice)
-
-        self.invite(role='CLIENT')
-
-        self.assertEqual(self.bob.get_role(self.acme), Role.CLIENT)
-        self.assertFalse(Invitation.objects.exists())

@@ -106,7 +106,7 @@ class MemberDetailView(
 
 
 class InviteView(OrganizationScopedMixin, generics.GenericAPIView):
-    """Ajoute un compte existant à l'organisation, ou envoie une invitation par email."""
+    """Envoie une invitation par email."""
 
     permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
     serializer_class = InviteSerializer
@@ -114,14 +114,10 @@ class InviteView(OrganizationScopedMixin, generics.GenericAPIView):
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        result = services.invite_member(
+        invitation = services.invite_member(
             organization=self.organization, invited_by=request.user, **serializer.validated_data
         )
-        if isinstance(result, Membership):
-            data = {'membership': MembershipSerializer(result).data}
-        else:
-            data = {'invitation': InvitationSerializer(result).data}
-        return Response(data, status=status.HTTP_201_CREATED)
+        return Response(InvitationSerializer(invitation).data, status=status.HTTP_201_CREATED)
 
 
 class InvitationListView(OrganizationScopedMixin, generics.ListAPIView):

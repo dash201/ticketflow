@@ -56,21 +56,15 @@ def remove_member(*, membership: Membership, removed_by: User) -> None:
 
 
 @transaction.atomic
-def invite_member(
-    *, organization: Organization, email: str, role: str, invited_by: User
-) -> Membership | Invitation:
-    """Ajoute directement un compte existant, sinon envoie une invitation par email."""
-    user = User.objects.filter(email=email).first()
-    if user is None:
-        return _send_invitation(organization=organization, email=email, role=role, invited_by=invited_by)
+def invite_member(*, organization: Organization, email: str, role: str, invited_by: User) -> Invitation:
+    """Envoie une invitation par email, que la personne ait déjà un compte ou non.
 
-    if user.get_role(organization):
+    Les emails ne sont pas vérifiés à l'inscription : seul le lien reçu prouve que
+    le compte appartient bien à la personne invitée.
+    """
+    if organization.members.filter(email=email).exists():
         raise ValidationError({'email': "Cette personne est déjà membre de l'organisation."})
-    Invitation.objects.filter(organization=organization, email=email).delete()
-    return Membership.objects.create(user=user, organization=organization, role=role)
 
-
-def _send_invitation(*, organization: Organization, email: str, role: str, invited_by: User) -> Invitation:
     token = secrets.token_urlsafe(32)
     # Réinviter le même email remplace l'invitation : l'ancien lien ne marche plus.
     invitation, _ = Invitation.objects.update_or_create(
@@ -88,7 +82,7 @@ def _send_invitation(*, organization: Organization, email: str, role: str, invit
         subject=f'Invitation à rejoindre {organization_name}',
         message=(
             f"Vous êtes invité à rejoindre l'organisation {organization_name} sur TicketFlow.\n\n"
-            f'Créez un compte avec cette adresse email, puis ouvrez ce lien :\n'
+            f'Connectez-vous ou créez un compte avec cette adresse email, puis ouvrez ce lien :\n'
             f'{settings.FRONTEND_URL}/invitations/{token}\n\n'
             f'Ce lien expire dans {INVITATION_LIFETIME.days} jours.'
         ),

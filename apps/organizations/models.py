@@ -87,7 +87,7 @@ class Membership(models.Model):
 
 
 class Invitation(models.Model):
-    """Invitation en attente, envoyée à un email sans compte. Supprimée une fois utilisée."""
+    """Invitation en attente, envoyée par email. Supprimée une fois utilisée."""
 
     class Role(models.TextChoices):
         AGENT = 'AGENT', 'Agent'
