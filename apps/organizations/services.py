@@ -4,12 +4,12 @@ from datetime import timedelta
 from itertools import count
 
 from django.conf import settings
-from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework.exceptions import ValidationError
 
+from apps.accounts.emails import queue_email
 from apps.accounts.models import User
 from apps.tickets.services import STAFF_ROLES, release_tickets
 
@@ -87,8 +87,8 @@ def invite_member(*, organization: Organization, email: str, role: str, invited_
             'expires_at': timezone.now() + INVITATION_LIFETIME,
         },
     )
-    organization_name = ' '.join(organization.name.split())  # un sujet d'email tient sur une ligne
-    transaction.on_commit(lambda: send_mail(
+    organization_name = ' '.join(organization.name.split())  # le nom ne doit pas ajouter de lignes à l'email
+    queue_email(
         subject=f'Invitation à rejoindre {organization_name}',
         message=(
             f"Vous êtes invité à rejoindre l'organisation {organization_name} sur TicketFlow.\n\n"
@@ -96,9 +96,8 @@ def invite_member(*, organization: Organization, email: str, role: str, invited_
             f'{settings.FRONTEND_URL}/invitations/{token}\n\n'
             f'Ce lien expire dans {INVITATION_LIFETIME.days} jours.'
         ),
-        from_email=None,  # DEFAULT_FROM_EMAIL
-        recipient_list=[email],
-    ))
+        recipient=email,
+    )
     return invitation
 
 

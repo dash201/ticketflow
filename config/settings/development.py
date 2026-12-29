@@ -23,3 +23,6 @@ REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = [
 
 # Les emails s'affichent dans la console
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# Les tâches Celery s'exécutent tout de suite, sans Redis ni worker
+CELERY_TASK_ALWAYS_EAGER = True

@@ -26,11 +26,24 @@ class UpdateProfileTests(AuthAPITestCase):
         self.assertEqual(self.user.first_name, 'Alicia')
 
     def test_new_email_is_saved_in_lowercase(self):
-        response = self.client.patch(ME_URL, {'email': 'Alicia@Example.com'})
+        response = self.client.patch(
+            ME_URL, {'email': 'Alicia@Example.com', 'current_password': PASSWORD}
+        )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, 'alicia@example.com')
+
+    def test_changing_the_email_requires_the_current_password(self):
+        # Sinon un token volé suffirait : changer l'email, puis réinitialiser le mot de passe.
+        for data in ({}, {'current_password': 'faux'}):
+            with self.subTest(data=data):
+                response = self.client.patch(ME_URL, {'email': 'eve@example.com', **data})
+
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn('current_password', response.json())
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, 'alice@example.com')
 
     def test_user_can_resend_their_own_email(self):
         response = self.client.patch(ME_URL, {'email': 'ALICE@example.com'})
@@ -40,7 +53,9 @@ class UpdateProfileTests(AuthAPITestCase):
     def test_email_of_another_user_is_rejected(self):
         self.create_user('bob@example.com')
 
-        response = self.client.patch(ME_URL, {'email': 'Bob@example.com'})
+        response = self.client.patch(
+            ME_URL, {'email': 'Bob@example.com', 'current_password': PASSWORD}
+        )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('email', response.json())

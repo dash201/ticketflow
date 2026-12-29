@@ -1,5 +1,7 @@
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
@@ -35,6 +37,26 @@ class UserSerializer(serializers.ModelSerializer):
         return email
 
 
+class ProfileSerializer(UserSerializer):
+    current_password = serializers.CharField(
+        write_only=True, required=False, style={'input_type': 'password'}
+    )
+
+    class Meta(UserSerializer.Meta):
+        fields = (*UserSerializer.Meta.fields, 'current_password')
+
+    def validate(self, attrs):
+        # Sans cette vérification, un token volé suffirait pour prendre le contrôle du compte :
+        # changer l'email, puis demander un nouveau mot de passe.
+        current_password = attrs.pop('current_password', '')
+        if attrs.get('email', self.instance.email) != self.instance.email:
+            if not self.instance.check_password(current_password):
+                raise serializers.ValidationError(
+                    {'current_password': "Mot de passe actuel requis pour changer d'email."}
+                )
+        return attrs
+
+
 class RegisterSerializer(UserSerializer):
     password = serializers.CharField(write_only=True, style={'input_type': 'password'})
 
@@ -63,6 +85,33 @@ class ChangePasswordSerializer(serializers.Serializer):
         user = self.context['request'].user
         check_password_strength(attrs['new_password'], user=user, field='new_password')
         return attrs
+
+
+class PasswordResetSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+
+    def validate_email(self, value):
+        return User.objects.normalize_email(value)
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField(max_length=100)
+    token = serializers.CharField(max_length=100)
+    new_password = serializers.CharField(write_only=True, style={'input_type': 'password'})
+
+    def validate(self, attrs):
+        user = self._get_user(attrs['uid'])
+        if user is None or not default_token_generator.check_token(user, attrs['token']):
+            raise serializers.ValidationError({'token': 'Lien invalide ou expiré.'})
+        check_password_strength(attrs['new_password'], user=user, field='new_password')
+        return {'user': user, 'new_password': attrs['new_password']}
+
+    @staticmethod
+    def _get_user(uid):
+        try:
+            return User.objects.filter(pk=urlsafe_base64_decode(uid).decode(), is_active=True).first()
+        except (ValueError, DjangoValidationError):
+            return None  # uid illisible, ou qui n'est pas un UUID
 
 
 class RefreshSerializer(TokenRefreshSerializer):

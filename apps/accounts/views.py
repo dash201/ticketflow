@@ -1,10 +1,14 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 
 from . import services
 from .serializers import (
     ChangePasswordSerializer,
     LogoutSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetSerializer,
+    ProfileSerializer,
     RegisterSerializer,
     UserSerializer,
 )
@@ -57,10 +61,40 @@ class ChangePasswordView(generics.GenericAPIView):
         return Response({'access': str(refresh.access_token), 'refresh': str(refresh)})
 
 
+class PasswordResetView(generics.GenericAPIView):
+    """Envoie un lien de réinitialisation. La réponse est la même si l'email est inconnu."""
+
+    authentication_classes = ()
+    permission_classes = (permissions.AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = 'password_reset'
+    serializer_class = PasswordResetSerializer
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.send_password_reset(**serializer.validated_data)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PasswordResetConfirmView(generics.GenericAPIView):
+    """Choisit un nouveau mot de passe avec le lien reçu par email."""
+
+    authentication_classes = ()
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = PasswordResetConfirmSerializer
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.reset_password(**serializer.validated_data)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class MeView(generics.RetrieveUpdateAPIView):
     """Affiche ou modifie le profil de l'utilisateur connecté."""
 
-    serializer_class = UserSerializer
+    serializer_class = ProfileSerializer
     http_method_names = ('get', 'patch', 'head', 'options')
 
     def get_object(self):

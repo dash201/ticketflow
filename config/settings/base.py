@@ -88,6 +88,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'anon': '100/hour',
         'user': '1000/day',
+        'password_reset': '5/hour',
     },
 
     # Filtrage, recherche, tri
@@ -176,3 +177,11 @@ STATIC_URL = 'static/'
 # ─── FRONTEND ─────────────────────────────────────────────
 # Base des liens envoyés par email (ex. {FRONTEND_URL}/invitations/{token})
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173').rstrip('/')
+
+# ─── MOT DE PASSE OUBLIÉ ──────────────────────────────────
+PASSWORD_RESET_TIMEOUT = 60 * 60  # le lien expire après une heure
+
+# ─── CELERY ───────────────────────────────────────────────
+CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TIMEZONE = TIME_ZONE
