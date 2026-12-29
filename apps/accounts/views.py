@@ -2,7 +2,12 @@ from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 
 from . import services
-from .serializers import LogoutSerializer, RegisterSerializer, UserSerializer
+from .serializers import (
+    ChangePasswordSerializer,
+    LogoutSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
 
 
 class RegisterView(generics.GenericAPIView):
@@ -38,10 +43,25 @@ class LogoutView(generics.GenericAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class MeView(generics.RetrieveAPIView):
-    """Retourne le profil de l'utilisateur connecté."""
+class ChangePasswordView(generics.GenericAPIView):
+    """Change le mot de passe, ferme les autres sessions et retourne de nouveaux tokens."""
+
+    serializer_class = ChangePasswordSerializer
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        refresh = services.change_password(
+            user=request.user, new_password=serializer.validated_data['new_password']
+        )
+        return Response({'access': str(refresh.access_token), 'refresh': str(refresh)})
+
+
+class MeView(generics.RetrieveUpdateAPIView):
+    """Affiche ou modifie le profil de l'utilisateur connecté."""
 
     serializer_class = UserSerializer
+    http_method_names = ('get', 'patch', 'head', 'options')
 
     def get_object(self):
         return self.request.user

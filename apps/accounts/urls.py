@@ -12,4 +12,5 @@ urlpatterns = [
     path('refresh/', TokenRefreshView.as_view(serializer_class=RefreshSerializer), name='refresh'),
     path('logout/', views.LogoutView.as_view(), name='logout'),
     path('me/', views.MeView.as_view(), name='me'),
+    path('change-password/', views.ChangePasswordView.as_view(), name='change-password'),
 ]
