@@ -1,6 +1,6 @@
 # TicketFlow
 
-**Système de gestion de tickets de support client multi-tenant** — API REST construite avec Django 6 et Django REST Framework.
+**Système de gestion de tickets de support client multi-tenant** — API REST construite avec Django 6 et Django REST Framework, et interface web en React.
 
 TicketFlow permet à plusieurs organisations d'utiliser une seule instance pour gérer leurs tickets de support. Chaque organisation dispose de son espace isolé avec ses propres agents, clients et tickets — le tout exposé via une API REST propre, documentée en OpenAPI, et prête à être consommée par n'importe quel frontend.
 
@@ -32,8 +32,9 @@ Les PME et startups ont besoin de centraliser les demandes de support de leurs u
 | Tâches async | Celery 5.x |
 | Containerisation | Docker + docker-compose |
 | CI | GitHub Actions (ruff, migrations, pytest sur PostgreSQL, check --deploy, docker compose) |
-| Tests | pytest + pytest-django |
-| Linting | ruff |
+| Frontend | React 19, TypeScript, Vite, TanStack Query |
+| Tests | pytest + pytest-django, Vitest, Playwright |
+| Linting | ruff, ESLint |
 
 ## Architecture
 
@@ -70,7 +71,7 @@ ticketflow/
 │   ├── requirements-dev.txt   # + tests et linting
 │   ├── pytest.ini
 │   └── .env.example
-├── front/                     # interface web (à venir)
+├── front/                     # interface web React (voir front/README.md)
 ├── docs/                      # cahier des charges, UML, MCD, exemples cURL
 ├── docker-compose.yml
 └── .github/workflows/ci.yml
@@ -137,6 +138,16 @@ cp .env.example .env             # puis choisir une SECRET_KEY
 python manage.py migrate
 python manage.py seed
 python manage.py runserver
+```
+
+### Interface web
+
+Avec l'API lancée, dans un autre terminal :
+
+```bash
+cd front
+npm install
+npm run dev      # http://localhost:5173
 ```
 
 ### Données de démo
@@ -214,13 +225,14 @@ La CI relance ces contrôles avec PostgreSQL, puis démarre tout l'environnement
 
 ## Documentation technique
 
-La conception complète du projet est documentée dans 3 fichiers :
+La conception complète du projet est documentée dans 4 fichiers :
 
 | Document | Contenu |
 |----------|---------|
 | [Cahier des Charges](./docs/ticketflow-cdc.html) | Contexte, objectifs, user stories, MoSCoW, workflow, stack, chronogramme (Gantt) |
 | [Analyse UML](./docs/ticketflow-uml.html) | Cas d'utilisation, classes, séquences (10 diagrammes), activités (9 diagrammes) |
 | [MCD / MLD](./docs/ticketflow-mcd.html) | Modèle conceptuel, modèle logique, dictionnaire de données, contraintes d'intégrité |
+| [Conception du frontend](./docs/frontend.md) | Écrans, choix techniques, gestion de la session |
 
 
 ## Licence

@@ -65,6 +65,43 @@ jobs:
           CELERY_BROKER_URL: redis://localhost:6379/0
           CACHE_URL: redis://localhost:6379/1
 
+  front:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: back/requirements*.txt
+      - run: npm ci
+      - run: pip install -r ../back/requirements.txt
+
+      - name: Types à jour avec l'API
+        run: |
+          python ../back/manage.py spectacular --file openapi.yml
+          npm run api:types
+          git diff --exit-code -- openapi.yml src/api/schema.d.ts
+        env:
+          SECRET_KEY: cle-utilisee-uniquement-par-la-ci-et-nulle-part-ailleurs-0123456789
+
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Parcours complets dans un navigateur
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+
   docker:
     runs-on: ubuntu-latest
     steps:

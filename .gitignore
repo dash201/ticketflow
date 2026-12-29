@@ -56,3 +56,8 @@ Thumbs.db
 .pytest_cache/
 .ruff_cache/
 celerybeat-schedule*
+
+# ===== Tests du frontend =====
+/front/e2e/.data/
+/front/test-results/
+/front/playwright-report/

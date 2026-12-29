@@ -1,0 +1,72 @@
+:root {
+  --ink: #1b2340;
+  --muted: #59617a;
+  --ground: #e9edf4;
+  --panel: #fff;
+  --line: #b4bdd0;
+  --soft-line: #d5dbe7;
+  --danger: #a3262a;
+
+  /* Couleurs vives : réservées aux statuts. */
+  --new: #2f5fd0;
+  --open: #0b7a6b;
+  --pending: #a8650b;
+  --resolved: #6b4fb3;
+  --closed: #59617a;
+
+  --internal: #faeeda;
+  --internal-ink: #412402;
+  --internal-muted: #6f4006;
+
+  --radius: 8px;
+  --panel-radius: 12px;
+
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--ground);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+h2 { font-size: 1.125rem; line-height: 1.3; font-weight: 600; }
+a { color: inherit; text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: progress; opacity: 0.65; }
+:focus-visible { outline: 3px solid var(--new); outline-offset: 2px; }
+
+input:not([type='checkbox']), select, textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid #7d879f;
+  border-radius: var(--radius);
+}
+textarea { resize: vertical; min-height: 110px; }
+input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--ink); }
+[aria-invalid='true'] { border-color: var(--danger); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-status='NEW'] { --status: var(--new); }
+[data-status='OPEN'] { --status: var(--open); }
+[data-status='PENDING'] { --status: var(--pending); }
+[data-status='RESOLVED'] { --status: var(--resolved); }
+[data-status='CLOSED'] { --status: var(--closed); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

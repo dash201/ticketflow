@@ -1,0 +1,32 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button:hover { background: #2c3761; }
+.quiet { background: transparent; color: var(--ink); border-color: #7d879f; }
+.quiet:hover { background: #fff; }
+.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.danger:hover { background: #fff; }
+.link { background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+
+.field { display: grid; gap: 4px; }
+.field label { font-weight: 500; }
+.hint { font-size: 0.875rem; color: var(--muted); }
+.error { font-size: 0.875rem; color: var(--danger); }
+
+.notice { padding: 10px 14px; border-radius: var(--radius); background: #fbe9e9; color: #7c1b1f; }
+.success { background: #dff2ee; color: #075348; }
+.empty { display: grid; justify-items: start; gap: 12px; padding: 32px 0; color: var(--muted); }
+.empty h2 { color: var(--ink); }
+.row { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.form { display: grid; gap: 18px; }

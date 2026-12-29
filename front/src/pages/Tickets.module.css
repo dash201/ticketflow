@@ -1,0 +1,38 @@
+.head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; }
+.head h1 { margin-right: auto; }
+
+.filters { display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(3, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.filters label { font-size: 0.875rem; color: var(--muted); }
+.statuses { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.statuses button { min-height: 36px; padding: 4px 14px; border: 1px solid #7d879f; border-radius: 18px; background: transparent; }
+.statuses button:hover { background: var(--panel); }
+.statuses button[aria-pressed='true'] { background: var(--status); border-color: var(--status); color: #fff; }
+
+.table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); border-radius: var(--panel-radius); overflow: hidden; transition: opacity 150ms; }
+.stale { opacity: 0.6; }
+.table th { padding: 12px 14px; font-size: 0.875rem; font-weight: 500; text-align: left; color: var(--muted); }
+.table td { padding: 13px 14px; border-top: 1px solid var(--soft-line); vertical-align: top; }
+.table th:first-child, .table td:first-child { padding-left: 20px; }
+.table tbody tr { position: relative; }
+.table tbody tr:hover { background: #f5f7fb; }
+.subject { width: 44%; overflow-wrap: anywhere; }
+.subject a { font-weight: 500; text-decoration: none; }
+.subject a:hover { text-decoration: underline; }
+.subject a::after { content: ''; position: absolute; inset: 0; } /* toute la ligne est cliquable */
+.reference { display: block; font-size: 0.875rem; color: var(--muted); }
+.urgent { color: var(--danger); font-weight: 600; }
+.muted { color: var(--muted); }
+.nowrap { white-space: nowrap; }
+
+.pager { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 18px; }
+.pager div { display: flex; gap: 8px; }
+
+@media (max-width: 820px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters > :first-child { grid-column: 1 / -1; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tbody tr { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 14px 16px; border-top: 1px solid var(--soft-line); }
+  .table tbody tr:first-child { border-top: 0; }
+  .table td, .table td:first-child { display: block; padding: 0; border: 0; width: auto; font-size: 0.9375rem; }
+  .table td.subject { width: 100%; font-size: 1rem; }
+}

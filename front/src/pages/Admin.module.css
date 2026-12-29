@@ -1,0 +1,40 @@
+.page { display: grid; gap: 36px; }
+.summary { font-size: 2.25rem; }
+.page section { display: grid; gap: 14px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+
+.counts { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); border-radius: var(--panel-radius); }
+.counts a { position: relative; display: grid; justify-items: center; padding: 20px 4px 14px; text-decoration: none; }
+.counts a:hover span:last-child { text-decoration: underline; }
+.counts li + li a::before { content: ''; position: absolute; top: 40px; right: 50%; width: 100%; height: 4px; background: var(--soft-line); }
+.count {
+  position: relative; z-index: 1; display: grid; place-content: center; min-width: 44px; height: 44px; padding: 0 10px;
+  border-radius: 22px; background: var(--status); color: #fff; font-size: 1.25rem; font-weight: 600;
+}
+.counts a > span:last-child { padding-top: 8px; font-size: 0.9375rem; text-align: center; }
+
+.bars { display: grid; gap: 12px; }
+.bars li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; }
+.bars a { text-decoration: none; }
+.bars a:hover { text-decoration: underline; }
+.name { overflow-wrap: anywhere; }
+.track { display: flex; align-items: center; gap: 10px; }
+.bar { height: 14px; background: var(--ink); border-radius: 0 4px 4px 0; }
+.track span { font-weight: 600; }
+
+.list { background: var(--panel); border-radius: var(--panel-radius); }
+.list li { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 20px; }
+.list li + li { border-top: 1px solid var(--soft-line); }
+.person { flex: 1 1 220px; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.person small { font-size: 0.875rem; color: var(--muted); }
+.list select { width: auto; }
+.invite form { grid-template-columns: minmax(0, 1fr) 160px auto; align-items: start; }
+.invite form > button { margin-top: 28px; }
+.invite form > p { grid-column: 1 / -1; }
+
+@media (max-width: 720px) {
+  .two, .invite form { grid-template-columns: minmax(0, 1fr); }
+  .invite form > button { margin-top: 0; }
+  .summary { font-size: 1.625rem; }
+  .counts a > span:last-child { font-size: 0.8125rem; }
+}
