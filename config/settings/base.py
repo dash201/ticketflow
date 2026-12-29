@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+from celery.schedules import crontab
 from decouple import config, Csv
 from pathlib import Path
 from datetime import timedelta
@@ -185,3 +186,9 @@ PASSWORD_RESET_TIMEOUT = 60 * 60  # le lien expire après une heure
 CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    'close-resolved-tickets': {
+        'task': 'apps.tickets.tasks.close_resolved_tickets',
+        'schedule': crontab(minute=0),  # toutes les heures
+    },
+}

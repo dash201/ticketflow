@@ -8,7 +8,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.accounts.models import User
 from apps.organizations.models import Membership, Organization
 
-from . import state_machine
+from . import notifications, state_machine
 from .models import Comment, Ticket, TicketHistory
 
 STAFF_ROLES = (Membership.Role.AGENT, Membership.Role.ADMIN)
@@ -35,6 +35,7 @@ def create_ticket(
     _record(ticket, TicketHistory.Field.STATUS, None, ticket.status, created_by)
     if organization.auto_assign and (agent := _next_agent(organization)):
         _assign(ticket, agent, changed_by=None)
+    notifications.notify_new_ticket(ticket)
     return ticket
 
 
@@ -80,6 +81,7 @@ def change_status(*, ticket: Ticket, new_status: str, changed_by: User | None) -
         ticket.resolved_at = None
     ticket.save(update_fields=['status', 'resolved_at', 'updated_at'])
     _record(ticket, TicketHistory.Field.STATUS, old_status, new_status, changed_by)
+    notifications.notify_status(ticket, changed_by=changed_by)
     if old_status == Ticket.Status.NEW and ticket.assigned_to_id is None:
         _assign(ticket, changed_by, changed_by=changed_by)  # l'agent prend le ticket en charge
     return ticket
@@ -125,6 +127,7 @@ def add_comment(*, ticket: Ticket, author: User, body: str, is_internal: bool = 
     is_answer = ticket.created_by_id == author.pk and not is_internal
     if is_answer and ticket.status == Ticket.Status.PENDING:
         change_status(ticket=ticket, new_status=Ticket.Status.OPEN, changed_by=author)
+    notifications.notify_comment(comment)
     return comment
 
 
@@ -172,6 +175,7 @@ def _assign(ticket: Ticket, agent: User | None, *, changed_by: User | None) -> N
         agent and agent.email,
         changed_by,
     )
+    notifications.notify_assignment(ticket, changed_by=changed_by)
 
 
 def _next_agent(organization: Organization) -> User | None:
