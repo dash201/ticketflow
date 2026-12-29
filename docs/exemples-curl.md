@@ -142,6 +142,37 @@ curl "$API/organizations/acme/tickets/1/history/" -H "Authorization: Bearer $ACC
 curl -X DELETE "$API/organizations/acme/tickets/1/" -H "Authorization: Bearer $ACCESS"
 ```
 
+## Accès sans compte
+
+Pour les clients qui n'ont pas de compte. `TOKEN` est la fin du lien reçu par email : `.../suivi/<token>`. En développement, l'email s'affiche dans la console de l'API.
+
+```bash
+# Présenter l'organisation (404 si son formulaire public est fermé)
+curl "$API/public/organizations/acme/"
+
+# Envoyer une demande (retourne sa référence ; le lien de suivi part par email)
+curl -X POST "$API/public/organizations/acme/tickets/" -H "Content-Type: application/json" \
+  -d '{"name": "Nadia Martin", "email": "nadia@example.com", "subject": "Colis perdu", "description": "Le suivi ne bouge plus depuis lundi."}'
+
+# Voir sa demande et les réponses publiques
+curl "$API/public/tickets/$TOKEN/"
+
+# Répondre
+curl -X POST "$API/public/tickets/$TOKEN/comments/" -H "Content-Type: application/json" \
+  -d '{"body": "Le numero du colis est 48213."}'
+
+# Rouvrir une demande résolue ou en attente
+curl -X PATCH "$API/public/tickets/$TOKEN/status/" -H "Content-Type: application/json" \
+  -d '{"status": "OPEN"}'
+
+# Ajouter ses demandes à son compte (même adresse email ; le lien ne marche plus ensuite)
+curl -X POST "$API/public/tickets/$TOKEN/claim/" -H "Authorization: Bearer $ACCESS"
+
+# Fermer le formulaire public (admin)
+curl -X PATCH "$API/organizations/acme/" -H "Authorization: Bearer $ACCESS" -H "Content-Type: application/json" \
+  -d '{"public_form": false}'
+```
+
 ## Fermer la session
 
 ```bash

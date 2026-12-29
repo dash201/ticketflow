@@ -64,7 +64,7 @@ ticketflow/
 │   ├── apps/
 │   │   ├── accounts/          # User (connexion par email), JWT, mot de passe oublié
 │   │   ├── organizations/     # Organization, Membership, invitations
-│   │   └── tickets/           # Tickets, commentaires, historique, notifications, dashboard
+│   │   └── tickets/           # Tickets, commentaires, historique, notifications, dashboard, accès sans compte
 │   ├── manage.py
 │   ├── Dockerfile
 │   ├── requirements.txt       # dépendances de l'application
@@ -79,13 +79,15 @@ ticketflow/
 
 ### Rôles et permissions
 
-Chaque utilisateur est rattaché à une organisation via la table `Membership` avec l'un des 3 rôles :
+Chaque compte est rattaché à une organisation via la table `Membership` avec l'un des 3 rôles :
 
 | Rôle | Périmètre |
 |------|-----------|
 | **ADMIN** | Gère l'organisation, les membres, voit tous les tickets et stats |
 | **AGENT** | Traite les tickets, change les statuts, peut être assigné |
 | **CLIENT** | Soumet des tickets, ne voit que les siens, commente |
+
+Le compte est facultatif pour un client. Chaque organisation a un formulaire public (`/aide/acme`) : la personne donne son nom et son email, puis suit sa demande et y répond avec un lien reçu par email. Si elle crée un compte plus tard avec la même adresse, elle peut y ajouter ses demandes. Un admin peut fermer le formulaire.
 
 Un utilisateur peut appartenir à plusieurs organisations avec des rôles différents.
 
@@ -190,6 +192,8 @@ Tous les endpoints sont préfixés par `/api/v1/`. La documentation interactive 
 | `.../tickets/{number}/comments/`, `.../tickets/{number}/history/` | Commentaires et historique |
 | `organizations/{slug}/tickets/export/` | Export CSV (agents et admins) |
 | `organizations/{slug}/dashboard/` | Statistiques (admins) |
+| `public/organizations/{slug}/`, `.../tickets/` | Formulaire public, sans compte |
+| `public/tickets/{token}/`, `.../comments/`, `.../status/`, `.../claim/` | Suivi par lien secret, rattachement à un compte |
 
 Une organisation dont on n'est pas membre répond 404, pour ne pas révéler qu'elle existe. Un rôle insuffisant répond 403.
 
@@ -230,7 +234,7 @@ La conception complète du projet est documentée dans 4 fichiers :
 | Document | Contenu |
 |----------|---------|
 | [Cahier des Charges](./docs/ticketflow-cdc.html) | Contexte, objectifs, user stories, MoSCoW, workflow, stack, chronogramme (Gantt) |
-| [Analyse UML](./docs/ticketflow-uml.html) | Cas d'utilisation, classes, séquences (10 diagrammes), activités (9 diagrammes) |
+| [Analyse UML](./docs/ticketflow-uml.html) | Cas d'utilisation, classes, séquences (13 diagrammes), activités (9 diagrammes) |
 | [MCD / MLD](./docs/ticketflow-mcd.html) | Modèle conceptuel, modèle logique, dictionnaire de données, contraintes d'intégrité |
 | [Conception du frontend](./docs/frontend.md) | Écrans, choix techniques, gestion de la session |
 

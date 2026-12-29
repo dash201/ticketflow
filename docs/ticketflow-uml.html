@@ -206,6 +206,25 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <line x1="75" y1="524" x2="75" y2="460" stroke="#6b7a8d" stroke-width="1.5" marker-end="url(#gen)"/>
   <text x="82" y="290" fill="#6b7a8d" font-family="Inter,sans-serif" font-size="9">hérite de</text>
   <text x="82" y="496" fill="#6b7a8d" font-family="Inter,sans-serif" font-size="9">hérite de</text>
+  <line x1="797" y1="134" x2="698" y2="90" stroke="#26c6da" stroke-width="1"/>
+  <ellipse cx="590" cy="90" rx="108" ry="18" fill="rgba(38,198,218,.08)" stroke="#26c6da" stroke-width="1.5"/>
+  <text x="590" y="94" text-anchor="middle" fill="#d4dce8" font-family="Inter,sans-serif" font-size="11">Écrire par le formulaire public</text>
+  <line x1="797" y1="134" x2="698" y2="134" stroke="#26c6da" stroke-width="1"/>
+  <ellipse cx="590" cy="134" rx="108" ry="18" fill="rgba(38,198,218,.08)" stroke="#26c6da" stroke-width="1.5"/>
+  <text x="590" y="138" text-anchor="middle" fill="#d4dce8" font-family="Inter,sans-serif" font-size="11">Suivre sa demande par un lien</text>
+  <line x1="797" y1="134" x2="698" y2="178" stroke="#26c6da" stroke-width="1"/>
+  <ellipse cx="590" cy="178" rx="108" ry="18" fill="rgba(38,198,218,.08)" stroke="#26c6da" stroke-width="1.5"/>
+  <text x="590" y="182" text-anchor="middle" fill="#d4dce8" font-family="Inter,sans-serif" font-size="11">Répondre et rouvrir</text>
+  <line x1="797" y1="134" x2="698" y2="222" stroke="#26c6da" stroke-width="1"/>
+  <ellipse cx="590" cy="222" rx="108" ry="18" fill="rgba(38,198,218,.08)" stroke="#26c6da" stroke-width="1.5"/>
+  <text x="590" y="226" text-anchor="middle" fill="#d4dce8" font-family="Inter,sans-serif" font-size="11">Ajouter ses demandes à un compte</text>
+  <circle cx="825" cy="104" r="16" fill="none" stroke="#26c6da" stroke-width="2"/>
+  <line x1="825" y1="120" x2="825" y2="158" stroke="#26c6da" stroke-width="2"/>
+  <line x1="802" y1="134" x2="848" y2="134" stroke="#26c6da" stroke-width="2"/>
+  <line x1="825" y1="158" x2="807" y2="184" stroke="#26c6da" stroke-width="2"/>
+  <line x1="825" y1="158" x2="843" y2="184" stroke="#26c6da" stroke-width="2"/>
+  <text x="825" y="202" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="12" font-weight="700">Client</text>
+  <text x="825" y="217" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="12" font-weight="700">sans compte</text>
   <rect x="770" y="330" width="90" height="36" rx="4" fill="rgba(107,122,141,.12)" stroke="#6b7a8d" stroke-width="1.5"/>
   <text x="815" y="352" text-anchor="middle" fill="#6b7a8d" font-family="Inter,sans-serif" font-size="11" font-weight="700">Système</text>
   <line x1="770" y1="348" x2="697" y2="290" stroke="#6b7a8d" stroke-width="1"/>
@@ -221,7 +240,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <span class="ic">📐</span>
   <div>
     <b>Lecture du diagramme</b>
-    Les couleurs correspondent aux acteurs : <span style="color:var(--warn)">orange = Client</span>, <span style="color:var(--accent)">bleu = Agent</span>, <span style="color:var(--green)">vert = Admin</span>, <span style="color:var(--muted)">gris = Système</span>. Les flèches grises indiquent l'héritage : l'Agent peut faire tout ce que fait le Client, et l'Admin tout ce que fait l'Agent. Détail des acteurs et permissions dans le <a href="ticketflow-cdc.html#acteurs" style="color:var(--accent)">Cahier des Charges §3</a>.
+    Les couleurs correspondent aux acteurs : <span style="color:var(--warn)">orange = Client</span>, <span style="color:var(--cyan)">cyan = Client sans compte</span>, <span style="color:var(--accent)">bleu = Agent</span>, <span style="color:var(--green)">vert = Admin</span>, <span style="color:var(--muted)">gris = Système</span>. Les flèches grises indiquent l'héritage : l'Agent peut faire tout ce que fait le Client, et l'Admin tout ce que fait l'Agent. Le Client sans compte n'hérite de personne : il n'accède qu'à ses demandes, par un lien secret. Pour les ajouter à un compte, il doit en créer un. Détail des acteurs et permissions dans le <a href="ticketflow-cdc.html#acteurs" style="color:var(--accent)">Cahier des Charges §3</a>.
   </div>
 </div>
 </section>
@@ -232,7 +251,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 
 <div class="uml-diagram">
 <div class="uml-title">Diagramme de classes — Modèle métier TicketFlow</div>
-<svg viewBox="0 0 1090 1008" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:1090px">
+<svg viewBox="0 0 1090 1080" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:1090px">
   <line x1="330" y1="110" x2="400" y2="110" stroke="#ab7df6" stroke-width="1.5"/>
   <text x="340" y="104" text-anchor="middle" fill="#ab7df6" font-family="Inter,sans-serif" font-size="10">1</text>
   <text x="390" y="104" text-anchor="middle" fill="#ab7df6" font-family="Inter,sans-serif" font-size="10">*</text>
@@ -240,7 +259,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <text x="700" y="104" text-anchor="middle" fill="#ab7df6" font-family="Inter,sans-serif" font-size="10">*</text>
   <text x="750" y="104" text-anchor="middle" fill="#ab7df6" font-family="Inter,sans-serif" font-size="10">1</text>
   <path d="M 330 200 H 365 V 470 H 400" fill="none" stroke="#ffa726" stroke-width="1.5"/>
-  <text x="340" y="194" text-anchor="middle" fill="#ffa726" font-family="Inter,sans-serif" font-size="10">1</text>
+  <text x="340" y="194" text-anchor="middle" fill="#ffa726" font-family="Inter,sans-serif" font-size="10">0..1</text>
   <text x="390" y="464" text-anchor="middle" fill="#ffa726" font-family="Inter,sans-serif" font-size="10">*</text>
   <text x="371" y="300" fill="#ffa726" font-family="Inter,sans-serif" font-size="9">created_by</text>
   <path d="M 330 225 H 350 V 560 H 400" fill="none" stroke="#ffa726" stroke-width="1.2" stroke-dasharray="4,3"/>
@@ -250,23 +269,23 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <path d="M 760 220 H 725 V 470 H 690" fill="none" stroke="#ffa726" stroke-width="1.5"/>
   <text x="750" y="214" text-anchor="middle" fill="#ffa726" font-family="Inter,sans-serif" font-size="10">1</text>
   <text x="700" y="464" text-anchor="middle" fill="#ffa726" font-family="Inter,sans-serif" font-size="10">*</text>
-  <line x1="905" y1="294" x2="905" y2="390" stroke="#ffd54f" stroke-width="1.5"/>
-  <text x="915" y="308" text-anchor="middle" fill="#ffd54f" font-family="Inter,sans-serif" font-size="10">1</text>
+  <line x1="905" y1="312" x2="905" y2="390" stroke="#ffd54f" stroke-width="1.5"/>
+  <text x="915" y="326" text-anchor="middle" fill="#ffd54f" font-family="Inter,sans-serif" font-size="10">1</text>
   <text x="915" y="384" text-anchor="middle" fill="#ffd54f" font-family="Inter,sans-serif" font-size="10">*</text>
   <line x1="185" y1="240" x2="185" y2="390" stroke="#26c6da" stroke-width="1.5"/>
-  <text x="195" y="254" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="10">1</text>
+  <text x="195" y="254" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="10">0..1</text>
   <text x="195" y="384" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="10">*</text>
   <text x="179" y="330" text-anchor="end" fill="#26c6da" font-family="Inter,sans-serif" font-size="9">author</text>
   <line x1="330" y1="530" x2="400" y2="530" stroke="#26c6da" stroke-width="1.5"/>
   <text x="340" y="524" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="10">*</text>
   <text x="372" y="524" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="10">1</text>
-  <line x1="545" y1="744" x2="545" y2="820" stroke="#f06292" stroke-width="1.5"/>
-  <text x="555" y="758" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="10">1</text>
-  <text x="555" y="814" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="10">*</text>
-  <path d="M 40 120 H 18 V 900 H 400" fill="none" stroke="#f06292" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="545" y1="798" x2="545" y2="874" stroke="#f06292" stroke-width="1.5"/>
+  <text x="555" y="812" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="10">1</text>
+  <text x="555" y="868" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="10">*</text>
+  <path d="M 40 120 H 18 V 954 H 400" fill="none" stroke="#f06292" stroke-width="1.2" stroke-dasharray="4,3"/>
   <text x="30" y="114" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="10">0..1</text>
-  <text x="390" y="894" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="10">*</text>
-  <text x="200" y="894" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="9">changed_by</text>
+  <text x="390" y="948" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="10">*</text>
+  <text x="200" y="948" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="9">changed_by</text>
   <path d="M 185 30 V 12 H 1072 V 470 H 1050" fill="none" stroke="#ffd54f" stroke-width="1.2" stroke-dasharray="4,3"/>
   <text x="195" y="24" text-anchor="middle" fill="#ffd54f" font-family="Inter,sans-serif" font-size="10">1</text>
   <text x="1060" y="464" text-anchor="middle" fill="#ffd54f" font-family="Inter,sans-serif" font-size="10">*</text>
@@ -296,7 +315,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <text x="414" y="154" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">joined_at : DateTimeField</text>
   <line x1="400" y1="162" x2="690" y2="162" stroke="#2a3545" stroke-width="1"/>
   <text x="414" y="178" fill="#6b7a8d" font-family="Fira Code,monospace" font-size="10">«unique : user, organization»</text>
-  <rect x="760" y="30" width="290" height="264" rx="6" fill="#131820" stroke="#66bb6a" stroke-width="2"/>
+  <rect x="760" y="30" width="290" height="282" rx="6" fill="#131820" stroke="#66bb6a" stroke-width="2"/>
   <rect x="760" y="30" width="290" height="32" rx="6" fill="rgba(102,187,106,.12)"/>
   <text x="905" y="52" text-anchor="middle" fill="#66bb6a" font-family="Inter,sans-serif" font-size="13" font-weight="700">Organization</text>
   <line x1="760" y1="62" x2="1050" y2="62" stroke="#2a3545" stroke-width="1"/>
@@ -306,20 +325,21 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <text x="774" y="136" fill="#f06292" font-family="Fira Code,monospace" font-size="10">owner : FK → User</text>
   <text x="774" y="154" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">plan : FREE, PRO, ENTERPRISE</text>
   <text x="774" y="172" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">auto_assign : BooleanField</text>
-  <text x="774" y="190" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">logo_url : URLField (https)</text>
-  <text x="774" y="208" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">timezone : CharField</text>
-  <text x="774" y="226" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">language : fr, en</text>
-  <text x="774" y="244" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">created_at : DateTimeField</text>
-  <text x="774" y="262" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">updated_at : DateTimeField</text>
-  <line x1="760" y1="270" x2="1050" y2="270" stroke="#2a3545" stroke-width="1"/>
-  <text x="774" y="286" fill="#d2a8ff" font-family="Fira Code,monospace" font-size="10">+ objects.for_user(user) : QuerySet</text>
+  <text x="774" y="190" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">public_form : BooleanField</text>
+  <text x="774" y="208" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">logo_url : URLField (https)</text>
+  <text x="774" y="226" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">timezone : CharField</text>
+  <text x="774" y="244" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">language : fr, en</text>
+  <text x="774" y="262" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">created_at : DateTimeField</text>
+  <text x="774" y="280" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">updated_at : DateTimeField</text>
+  <line x1="760" y1="288" x2="1050" y2="288" stroke="#2a3545" stroke-width="1"/>
+  <text x="774" y="304" fill="#d2a8ff" font-family="Fira Code,monospace" font-size="10">+ objects.for_user(user) : QuerySet</text>
   <rect x="40" y="390" width="290" height="210" rx="6" fill="#131820" stroke="#26c6da" stroke-width="2"/>
   <rect x="40" y="390" width="290" height="32" rx="6" fill="rgba(38,198,218,.12)"/>
   <text x="185" y="412" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="13" font-weight="700">Comment</text>
   <line x1="40" y1="422" x2="330" y2="422" stroke="#2a3545" stroke-width="1"/>
   <text x="54" y="442" fill="#ffd54f" font-family="Fira Code,monospace" font-size="10">id : UUID</text>
   <text x="54" y="460" fill="#f06292" font-family="Fira Code,monospace" font-size="10">ticket : FK → Ticket</text>
-  <text x="54" y="478" fill="#f06292" font-family="Fira Code,monospace" font-size="10">author : FK → User</text>
+  <text x="54" y="478" fill="#f06292" font-family="Fira Code,monospace" font-size="10">author : FK → User (nullable)</text>
   <text x="54" y="496" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">body : TextField</text>
   <text x="54" y="514" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">is_internal : BooleanField</text>
   <text x="54" y="532" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">created_at : DateTimeField</text>
@@ -327,7 +347,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <text x="54" y="568" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">is_deleted : BooleanField</text>
   <line x1="40" y1="576" x2="330" y2="576" stroke="#2a3545" stroke-width="1"/>
   <text x="54" y="592" fill="#d2a8ff" font-family="Fira Code,monospace" font-size="10">+ objects.visible_to(role) : QuerySet</text>
-  <rect x="400" y="390" width="290" height="354" rx="6" fill="#131820" stroke="#ffa726" stroke-width="2"/>
+  <rect x="400" y="390" width="290" height="408" rx="6" fill="#131820" stroke="#ffa726" stroke-width="2"/>
   <rect x="400" y="390" width="290" height="32" rx="6" fill="rgba(255,167,38,.12)"/>
   <text x="545" y="412" text-anchor="middle" fill="#ffa726" font-family="Inter,sans-serif" font-size="13" font-weight="700">Ticket</text>
   <line x1="400" y1="422" x2="690" y2="422" stroke="#2a3545" stroke-width="1"/>
@@ -339,16 +359,19 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <text x="414" y="532" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">status : NEW, OPEN, PENDING,</text>
   <text x="414" y="550" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">         RESOLVED, CLOSED</text>
   <text x="414" y="568" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">priority : LOW, MEDIUM, HIGH, URGENT</text>
-  <text x="414" y="586" fill="#f06292" font-family="Fira Code,monospace" font-size="10">created_by : FK → User</text>
+  <text x="414" y="586" fill="#f06292" font-family="Fira Code,monospace" font-size="10">created_by : FK → User (nullable)</text>
   <text x="414" y="604" fill="#f06292" font-family="Fira Code,monospace" font-size="10">assigned_to : FK → User (nullable)</text>
-  <text x="414" y="622" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">created_at : DateTimeField</text>
-  <text x="414" y="640" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">updated_at : DateTimeField</text>
-  <text x="414" y="658" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">resolved_at : DateTimeField (nullable)</text>
-  <text x="414" y="676" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">is_deleted : BooleanField</text>
-  <line x1="400" y1="684" x2="690" y2="684" stroke="#2a3545" stroke-width="1"/>
-  <text x="414" y="700" fill="#d2a8ff" font-family="Fira Code,monospace" font-size="10">+ reference : str (TF-001)</text>
-  <text x="414" y="718" fill="#d2a8ff" font-family="Fira Code,monospace" font-size="10">+ objects.visible_to(user, role) : QuerySet</text>
-  <text x="414" y="736" fill="#6b7a8d" font-family="Fira Code,monospace" font-size="10">«unique : organization, number»</text>
+  <text x="414" y="622" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">guest_name : CharField(150)</text>
+  <text x="414" y="640" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">guest_email : EmailField</text>
+  <text x="414" y="658" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">created_at : DateTimeField</text>
+  <text x="414" y="676" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">updated_at : DateTimeField</text>
+  <text x="414" y="694" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">resolved_at : DateTimeField (nullable)</text>
+  <text x="414" y="712" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">is_deleted : BooleanField</text>
+  <line x1="400" y1="720" x2="690" y2="720" stroke="#2a3545" stroke-width="1"/>
+  <text x="414" y="736" fill="#d2a8ff" font-family="Fira Code,monospace" font-size="10">+ reference : str (TF-001)</text>
+  <text x="414" y="754" fill="#d2a8ff" font-family="Fira Code,monospace" font-size="10">+ objects.visible_to(user, role) : QuerySet</text>
+  <text x="414" y="772" fill="#6b7a8d" font-family="Fira Code,monospace" font-size="10">«unique : organization, number»</text>
+  <text x="414" y="790" fill="#6b7a8d" font-family="Fira Code,monospace" font-size="10">«check : created_by ou guest_email»</text>
   <rect x="760" y="390" width="290" height="210" rx="6" fill="#131820" stroke="#ffd54f" stroke-width="2"/>
   <rect x="760" y="390" width="290" height="32" rx="6" fill="rgba(255,213,79,.12)"/>
   <text x="905" y="412" text-anchor="middle" fill="#ffd54f" font-family="Inter,sans-serif" font-size="13" font-weight="700">Invitation</text>
@@ -363,17 +386,18 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <text x="774" y="568" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">expires_at : DateTimeField</text>
   <line x1="760" y1="576" x2="1050" y2="576" stroke="#2a3545" stroke-width="1"/>
   <text x="774" y="592" fill="#6b7a8d" font-family="Fira Code,monospace" font-size="10">«unique : organization, email»</text>
-  <rect x="400" y="820" width="290" height="168" rx="6" fill="#131820" stroke="#f06292" stroke-width="2"/>
-  <rect x="400" y="820" width="290" height="32" rx="6" fill="rgba(240,98,146,.12)"/>
-  <text x="545" y="842" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="13" font-weight="700">TicketHistory</text>
-  <line x1="400" y1="852" x2="690" y2="852" stroke="#2a3545" stroke-width="1"/>
-  <text x="414" y="872" fill="#ffd54f" font-family="Fira Code,monospace" font-size="10">id : UUID</text>
-  <text x="414" y="890" fill="#f06292" font-family="Fira Code,monospace" font-size="10">ticket : FK → Ticket</text>
-  <text x="414" y="908" fill="#f06292" font-family="Fira Code,monospace" font-size="10">changed_by : FK → User (nullable)</text>
-  <text x="414" y="926" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">field : status, priority, assigned_to</text>
-  <text x="414" y="944" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">old_value : CharField (nullable)</text>
-  <text x="414" y="962" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">new_value : CharField (nullable)</text>
-  <text x="414" y="980" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">created_at : DateTimeField</text>
+  <rect x="400" y="874" width="290" height="186" rx="6" fill="#131820" stroke="#f06292" stroke-width="2"/>
+  <rect x="400" y="874" width="290" height="32" rx="6" fill="rgba(240,98,146,.12)"/>
+  <text x="545" y="896" text-anchor="middle" fill="#f06292" font-family="Inter,sans-serif" font-size="13" font-weight="700">TicketHistory</text>
+  <line x1="400" y1="906" x2="690" y2="906" stroke="#2a3545" stroke-width="1"/>
+  <text x="414" y="926" fill="#ffd54f" font-family="Fira Code,monospace" font-size="10">id : UUID</text>
+  <text x="414" y="944" fill="#f06292" font-family="Fira Code,monospace" font-size="10">ticket : FK → Ticket</text>
+  <text x="414" y="962" fill="#f06292" font-family="Fira Code,monospace" font-size="10">changed_by : FK → User (nullable)</text>
+  <text x="414" y="980" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">by_guest : BooleanField</text>
+  <text x="414" y="998" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">field : status, priority, assigned_to</text>
+  <text x="414" y="1016" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">old_value : CharField (nullable)</text>
+  <text x="414" y="1034" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">new_value : CharField (nullable)</text>
+  <text x="414" y="1052" fill="#d4dce8" font-family="Fira Code,monospace" font-size="10">created_at : DateTimeField</text>
 </svg>
 </div>
 
@@ -382,12 +406,12 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <tr><th>Relation</th><th>Type</th><th>Cardinalité</th><th>Description</th></tr>
   <tr><td>User ↔ Organization</td><td>Many-to-Many via Membership</td><td>N:M</td><td>Un user peut être dans plusieurs orgas, une orga a plusieurs users</td></tr>
   <tr><td>Organization → Ticket</td><td>One-to-Many</td><td>1:N</td><td>Une orga a N tickets, un ticket appartient à une seule orga</td></tr>
-  <tr><td>User → Ticket (created_by)</td><td>One-to-Many</td><td>1:N</td><td>Un user crée N tickets</td></tr>
+  <tr><td>User → Ticket (created_by)</td><td>One-to-Many (nullable)</td><td>0..1:N</td><td>Un user crée N tickets. Vide pour un client sans compte : <code>guest_name</code> et <code>guest_email</code> le remplacent</td></tr>
   <tr><td>User → Ticket (assigned_to)</td><td>One-to-Many (nullable)</td><td>0..1:N</td><td>Un agent peut être assigné à N tickets</td></tr>
   <tr><td>Ticket → Comment</td><td>One-to-Many</td><td>1:N</td><td>Un ticket a N commentaires</td></tr>
   <tr><td>Ticket → TicketHistory</td><td>One-to-Many</td><td>1:N</td><td>Un ticket a N entrées d'historique</td></tr>
-  <tr><td>User → Comment (author)</td><td>One-to-Many</td><td>1:N</td><td>Un user écrit N commentaires</td></tr>
-  <tr><td>User → TicketHistory (changed_by)</td><td>One-to-Many (nullable)</td><td>0..1:N</td><td>Un user fait N changements. Vide quand le système agit seul</td></tr>
+  <tr><td>User → Comment (author)</td><td>One-to-Many (nullable)</td><td>0..1:N</td><td>Un user écrit N commentaires. Vide pour un client sans compte</td></tr>
+  <tr><td>User → TicketHistory (changed_by)</td><td>One-to-Many (nullable)</td><td>0..1:N</td><td>Un user fait N changements. Vide quand le système agit seul, ou un client sans compte (<code>by_guest</code>)</td></tr>
   <tr><td>User → Organization (owner)</td><td>One-to-Many</td><td>1:N</td><td>Le créateur est propriétaire : il reste admin et ne peut pas être retiré (attribut <code>owner</code>)</td></tr>
   <tr><td>Organization → Invitation</td><td>One-to-Many</td><td>1:N</td><td>Une orga a N invitations en attente, supprimées une fois acceptées</td></tr>
   <tr><td>User → Invitation (invited_by)</td><td>One-to-Many</td><td>1:N</td><td>Un admin envoie N invitations</td></tr>
@@ -889,7 +913,154 @@ tr:hover td{background:rgba(255,255,255,.02)}
 </svg>
 </div>
 
-<h3>3.10 — Résumé des séquences</h3>
+<h3>3.10 — Écrire sans compte (US-10)</h3>
+<p class="seq-desc">Une personne sans compte écrit depuis le formulaire public. Le ticket suit ensuite le même chemin que les autres. Le lien de suivi part seulement par email : la réponse de l'API ne le contient pas, car l'adresse saisie peut être celle de quelqu'un d'autre.</p>
+<div class="uml-diagram">
+<div class="uml-title">Séquence — Demande envoyée par le formulaire public</div>
+<svg viewBox="0 0 1020 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:1020px">
+  <defs>
+    <marker id="seq11" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#d4dce8"/>
+    </marker>
+  </defs>
+  <line x1="80" y1="50" x2="80" y2="364" stroke="#26c6da" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="7" y="20" width="146" height="30" rx="4" fill="rgba(38,198,218,.12)" stroke="#26c6da" stroke-width="1.5"/>
+  <text x="80" y="40" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="11" font-weight="700">Client sans compte</text>
+  <line x1="330" y1="50" x2="330" y2="364" stroke="#4fc3f7" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="290" y="20" width="80" height="30" rx="4" fill="rgba(79,195,247,.12)" stroke="#4fc3f7" stroke-width="1.5"/>
+  <text x="330" y="40" text-anchor="middle" fill="#4fc3f7" font-family="Inter,sans-serif" font-size="11" font-weight="700">API View</text>
+  <line x1="560" y1="50" x2="560" y2="364" stroke="#ab7df6" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="511.5" y="20" width="97" height="30" rx="4" fill="rgba(171,125,246,.12)" stroke="#ab7df6" stroke-width="1.5"/>
+  <text x="560" y="40" text-anchor="middle" fill="#ab7df6" font-family="Inter,sans-serif" font-size="11" font-weight="700">services.py</text>
+  <line x1="800" y1="50" x2="800" y2="364" stroke="#66bb6a" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="760" y="20" width="80" height="30" rx="4" fill="rgba(102,187,106,.12)" stroke="#66bb6a" stroke-width="1.5"/>
+  <text x="800" y="40" text-anchor="middle" fill="#66bb6a" font-family="Inter,sans-serif" font-size="11" font-weight="700">DB (ORM)</text>
+  <line x1="960" y1="50" x2="960" y2="364" stroke="#ffd54f" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="920" y="20" width="80" height="30" rx="4" fill="rgba(255,213,79,.12)" stroke="#ffd54f" stroke-width="1.5"/>
+  <text x="960" y="40" text-anchor="middle" fill="#ffd54f" font-family="Inter,sans-serif" font-size="11" font-weight="700">Celery</text>
+  <rect x="12" y="150" width="996" height="106" rx="3" fill="rgba(171,125,246,.03)" stroke="#ab7df6" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="16" y="153" width="103" height="12" fill="#131820"/>
+  <text x="20" y="162" fill="#ab7df6" font-family="Inter,sans-serif" font-size="8.5" font-weight="700">@transaction.atomic</text>
+  <text x="205" y="76" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">POST …/public/organizations/{slug}/tickets/</text>
+  <line x1="80" y1="83" x2="330" y2="83" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq11)"/>
+  <rect x="326" y="99" width="8" height="14" fill="rgba(171,125,246,.35)" stroke="#ab7df6" stroke-width="1"/>
+  <text x="340" y="109" fill="#9aa7b8" font-family="Fira Code,monospace" font-size="9">10 par heure et par IP (sinon 429)</text>
+  <text x="445" y="134" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">create_guest_ticket(organization, …)</text>
+  <line x1="330" y1="141" x2="560" y2="141" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq11)"/>
+  <text x="680" y="180" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">verrou organisation + max(number) + 1</text>
+  <line x1="560" y1="187" x2="800" y2="187" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq11)"/>
+  <text x="680" y="210" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">Ticket.create(guest_name, guest_email)</text>
+  <line x1="560" y1="217" x2="800" y2="217" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq11)"/>
+  <text x="680" y="240" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">TicketHistory(status, by_guest=True)</text>
+  <line x1="560" y1="247" x2="800" y2="247" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq11)"/>
+  <text x="760" y="280" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">après commit : emails aux agents + lien au client</text>
+  <line x1="560" y1="287" x2="960" y2="287" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq11)"/>
+  <text x="445" y="310" text-anchor="middle" fill="#ab7df6" font-family="Fira Code,monospace" font-size="9">ticket</text>
+  <line x1="560" y1="317" x2="330" y2="317" stroke="#ab7df6" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#seq11)"/>
+  <text x="205" y="340" text-anchor="middle" fill="#4fc3f7" font-family="Fira Code,monospace" font-size="9">201 + {reference}</text>
+  <line x1="330" y1="347" x2="80" y2="347" stroke="#4fc3f7" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#seq11)"/>
+  <text x="510" y="382" text-anchor="middle" fill="#ef5350" font-family="Inter,sans-serif" font-size="9">[formulaire fermé ou organisation inconnue → 404]</text>
+</svg>
+</div>
+
+<h3>3.11 — Suivre sa demande et répondre (US-11)</h3>
+<p class="seq-desc">Le lien contient l'identifiant du ticket signé avec <code>SECRET_KEY</code>. L'API vérifie la signature à chaque requête et ne montre que ce qui est public.</p>
+<div class="uml-diagram">
+<div class="uml-title">Séquence — Réponse d'un client sans compte</div>
+<svg viewBox="0 0 1020 430" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:1020px">
+  <defs>
+    <marker id="seq12" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#d4dce8"/>
+    </marker>
+  </defs>
+  <line x1="80" y1="50" x2="80" y2="394" stroke="#26c6da" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="7" y="20" width="146" height="30" rx="4" fill="rgba(38,198,218,.12)" stroke="#26c6da" stroke-width="1.5"/>
+  <text x="80" y="40" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="11" font-weight="700">Client sans compte</text>
+  <line x1="330" y1="50" x2="330" y2="394" stroke="#4fc3f7" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="290" y="20" width="80" height="30" rx="4" fill="rgba(79,195,247,.12)" stroke="#4fc3f7" stroke-width="1.5"/>
+  <text x="330" y="40" text-anchor="middle" fill="#4fc3f7" font-family="Inter,sans-serif" font-size="11" font-weight="700">API View</text>
+  <line x1="560" y1="50" x2="560" y2="394" stroke="#ab7df6" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="511.5" y="20" width="97" height="30" rx="4" fill="rgba(171,125,246,.12)" stroke="#ab7df6" stroke-width="1.5"/>
+  <text x="560" y="40" text-anchor="middle" fill="#ab7df6" font-family="Inter,sans-serif" font-size="11" font-weight="700">services.py</text>
+  <line x1="800" y1="50" x2="800" y2="394" stroke="#66bb6a" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="760" y="20" width="80" height="30" rx="4" fill="rgba(102,187,106,.12)" stroke="#66bb6a" stroke-width="1.5"/>
+  <text x="800" y="40" text-anchor="middle" fill="#66bb6a" font-family="Inter,sans-serif" font-size="11" font-weight="700">DB (ORM)</text>
+  <line x1="960" y1="50" x2="960" y2="394" stroke="#ffd54f" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="920" y="20" width="80" height="30" rx="4" fill="rgba(255,213,79,.12)" stroke="#ffd54f" stroke-width="1.5"/>
+  <text x="960" y="40" text-anchor="middle" fill="#ffd54f" font-family="Inter,sans-serif" font-size="11" font-weight="700">Celery</text>
+  <rect x="12" y="210" width="996" height="76" rx="3" fill="rgba(171,125,246,.03)" stroke="#ab7df6" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="16" y="213" width="103" height="12" fill="#131820"/>
+  <text x="20" y="222" fill="#ab7df6" font-family="Inter,sans-serif" font-size="8.5" font-weight="700">@transaction.atomic</text>
+  <text x="205" y="76" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">GET …/public/tickets/{token}/</text>
+  <line x1="80" y1="83" x2="330" y2="83" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq12)"/>
+  <rect x="326" y="99" width="8" height="14" fill="rgba(171,125,246,.35)" stroke="#ab7df6" stroke-width="1"/>
+  <text x="340" y="109" fill="#9aa7b8" font-family="Fira Code,monospace" font-size="9">signature valide, ticket sans compte</text>
+  <text x="205" y="134" text-anchor="middle" fill="#4fc3f7" font-family="Fira Code,monospace" font-size="9">200 + ticket, réponses publiques</text>
+  <line x1="330" y1="141" x2="80" y2="141" stroke="#4fc3f7" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#seq12)"/>
+  <text x="205" y="164" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">POST …/public/tickets/{token}/comments/</text>
+  <line x1="80" y1="171" x2="330" y2="171" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq12)"/>
+  <text x="445" y="194" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">add_comment(author=None, body)</text>
+  <line x1="330" y1="201" x2="560" y2="201" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq12)"/>
+  <text x="680" y="240" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">Comment.create(author=None)</text>
+  <line x1="560" y1="247" x2="800" y2="247" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq12)"/>
+  <text x="680" y="270" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">si PENDING : statut OPEN + historique</text>
+  <line x1="560" y1="277" x2="800" y2="277" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq12)"/>
+  <text x="760" y="310" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">après commit : notifier les agents</text>
+  <line x1="560" y1="317" x2="960" y2="317" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq12)"/>
+  <text x="445" y="340" text-anchor="middle" fill="#ab7df6" font-family="Fira Code,monospace" font-size="9">commentaire</text>
+  <line x1="560" y1="347" x2="330" y2="347" stroke="#ab7df6" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#seq12)"/>
+  <text x="205" y="370" text-anchor="middle" fill="#4fc3f7" font-family="Fira Code,monospace" font-size="9">201 + ticket JSON</text>
+  <line x1="330" y1="377" x2="80" y2="377" stroke="#4fc3f7" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#seq12)"/>
+  <text x="510" y="412" text-anchor="middle" fill="#ef5350" font-family="Inter,sans-serif" font-size="9">[lien modifié, ou ticket déjà rattaché à un compte → 404]</text>
+</svg>
+</div>
+
+<h3>3.12 — Ajouter ses demandes à un compte (US-12)</h3>
+<p class="seq-desc">La personne se connecte puis ouvre son lien. L'inscription ne vérifie pas l'adresse email : c'est ce lien, reçu par email, qui prouve qu'elle lui appartient.</p>
+<div class="uml-diagram">
+<div class="uml-title">Séquence — Rattachement des demandes à un compte</div>
+<svg viewBox="0 0 860 368" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:860px">
+  <defs>
+    <marker id="seq13" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#d4dce8"/>
+    </marker>
+  </defs>
+  <line x1="80" y1="50" x2="80" y2="332" stroke="#26c6da" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="17.5" y="20" width="125" height="30" rx="4" fill="rgba(38,198,218,.12)" stroke="#26c6da" stroke-width="1.5"/>
+  <text x="80" y="40" text-anchor="middle" fill="#26c6da" font-family="Inter,sans-serif" font-size="11" font-weight="700">Client connecté</text>
+  <line x1="330" y1="50" x2="330" y2="332" stroke="#4fc3f7" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="290" y="20" width="80" height="30" rx="4" fill="rgba(79,195,247,.12)" stroke="#4fc3f7" stroke-width="1.5"/>
+  <text x="330" y="40" text-anchor="middle" fill="#4fc3f7" font-family="Inter,sans-serif" font-size="11" font-weight="700">API View</text>
+  <line x1="560" y1="50" x2="560" y2="332" stroke="#ab7df6" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="518.5" y="20" width="83" height="30" rx="4" fill="rgba(171,125,246,.12)" stroke="#ab7df6" stroke-width="1.5"/>
+  <text x="560" y="40" text-anchor="middle" fill="#ab7df6" font-family="Inter,sans-serif" font-size="11" font-weight="700">guests.py</text>
+  <line x1="800" y1="50" x2="800" y2="332" stroke="#66bb6a" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="760" y="20" width="80" height="30" rx="4" fill="rgba(102,187,106,.12)" stroke="#66bb6a" stroke-width="1.5"/>
+  <text x="800" y="40" text-anchor="middle" fill="#66bb6a" font-family="Inter,sans-serif" font-size="11" font-weight="700">DB (ORM)</text>
+  <rect x="12" y="178" width="836" height="106" rx="3" fill="rgba(171,125,246,.03)" stroke="#ab7df6" stroke-width="1" stroke-dasharray="4,3"/>
+  <rect x="16" y="181" width="103" height="12" fill="#131820"/>
+  <text x="20" y="190" fill="#ab7df6" font-family="Inter,sans-serif" font-size="8.5" font-weight="700">@transaction.atomic</text>
+  <text x="205" y="76" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">POST …/public/tickets/{token}/claim/</text>
+  <line x1="80" y1="83" x2="330" y2="83" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq13)"/>
+  <rect x="326" y="99" width="8" height="14" fill="rgba(171,125,246,.35)" stroke="#ab7df6" stroke-width="1"/>
+  <text x="340" y="109" fill="#9aa7b8" font-family="Fira Code,monospace" font-size="9">JWT + signature valide</text>
+  <text x="445" y="134" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">claim_tickets(ticket, user)</text>
+  <line x1="330" y1="141" x2="560" y2="141" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq13)"/>
+  <rect x="556" y="157" width="8" height="14" fill="rgba(171,125,246,.35)" stroke="#ab7df6" stroke-width="1"/>
+  <text x="570" y="167" fill="#9aa7b8" font-family="Fira Code,monospace" font-size="9">email du ticket = email du compte</text>
+  <text x="680" y="208" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">tickets de cet email : created_by = user</text>
+  <line x1="560" y1="215" x2="800" y2="215" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq13)"/>
+  <text x="680" y="238" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">commentaires et historique : même auteur</text>
+  <line x1="560" y1="245" x2="800" y2="245" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq13)"/>
+  <text x="680" y="268" text-anchor="middle" fill="#d4dce8" font-family="Fira Code,monospace" font-size="9">Membership.get_or_create(CLIENT)</text>
+  <line x1="560" y1="275" x2="800" y2="275" stroke="#d4dce8" stroke-width="1.5" marker-end="url(#seq13)"/>
+  <text x="205" y="308" text-anchor="middle" fill="#4fc3f7" font-family="Fira Code,monospace" font-size="9">200 + {organization, number}</text>
+  <line x1="330" y1="315" x2="80" y2="315" stroke="#4fc3f7" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#seq13)"/>
+  <text x="430" y="350" text-anchor="middle" fill="#ef5350" font-family="Inter,sans-serif" font-size="9">[adresse différente → 400 ; non connecté → 401]</text>
+</svg>
+</div>
+
+<h3>3.13 — Résumé des séquences</h3>
 <table>
   <tr><th>Réf</th><th>Séquence</th><th>Acteurs</th><th>Étapes principales</th></tr>
   <tr><td>US-01</td><td>S'inscrire</td><td>Visiteur → View → Service → DB</td><td>Validate email + password → Create user (hash) → Generate JWT pair → 201</td></tr>
@@ -901,6 +1072,9 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <tr><td>US-07</td><td>Changer le statut</td><td>Agent → View → Service → StateMachine → DB → Celery</td><td>Auth → Validate transition → Update status → History → Notify author → 200</td></tr>
   <tr><td>US-08</td><td>Ajouter un commentaire</td><td>User → View → Service → DB → Celery</td><td>Auth → Check is_internal permission → Create comment → (PENDING → OPEN) → Notify → 201</td></tr>
   <tr><td>US-09</td><td>Voir l'historique</td><td>User → View → Service → DB</td><td>Auth → Fetch history + comments → Filter internals for clients → Merge timeline → 200</td></tr>
+  <tr><td>US-10</td><td>Écrire sans compte</td><td>Client sans compte → View → Service → DB → Celery</td><td>Throttle → Lock org + generate number → Create → History → (auto-assign) → Notify agents + email link → 201</td></tr>
+  <tr><td>US-11</td><td>Suivre et répondre sans compte</td><td>Client sans compte → View → Service → DB → Celery</td><td>Check signature → Create comment → (PENDING → OPEN) → Notify → 201</td></tr>
+  <tr><td>US-12</td><td>Ajouter ses demandes à un compte</td><td>Client → View → Service → DB</td><td>Auth → Check signature + same email → Attach tickets, comments, history → Create membership → 200</td></tr>
 </table>
 </section>
 
@@ -966,7 +1140,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <text x="610" y="215" fill="#6b7a8d" font-family="Inter,sans-serif" font-size="8">confirmé / auto 7j</text>
 
   <path d="M 530 130 Q 460 170 410 130" fill="none" stroke="#ef5350" stroke-width="1.5" marker-end="url(#arr3-red)"/>
-  <text x="470" y="160" text-anchor="middle" fill="#ef5350" font-family="Inter,sans-serif" font-size="8">réouverture (auteur)</text>
+  <text x="470" y="160" text-anchor="middle" fill="#ef5350" font-family="Inter,sans-serif" font-size="8">réouverture (client auteur)</text>
 
   <path d="M 530 315 Q 290 430 282 280 Q 280 200 312 147" fill="none" stroke="#ef5350" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr3-red)"/>
   <text x="370" y="386" fill="#ef5350" font-family="Inter,sans-serif" font-size="8">réouverture exceptionnelle (admin)</text>
@@ -988,7 +1162,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <section id="uml-activites">
 <h2>5. Diagrammes d'activité</h2>
 
-<p>Les diagrammes d'activité modélisent le flux de contrôle complet de chaque cas d'utilisation, avec les décisions, branches alternatives et sorties d'erreur.</p>
+<p>Les diagrammes d'activité modélisent le flux de contrôle complet des user stories US-01 à US-09, avec les décisions, branches alternatives et sorties d'erreur. L'accès sans compte (US-10 à US-12) suit les mêmes étapes ; ses différences sont dans les séquences 3.10 à 3.12.</p>
 
 <h3>5.1 — Inscription (US-01)</h3>
 <div class="uml-diagram">

@@ -4,7 +4,7 @@ Interface web de TicketFlow, dans `front/`. Elle consomme l'API de `back/` sans 
 
 ## Objectif
 
-Permettre à un client de suivre ses demandes, à un agent de traiter les tickets et à un admin de gérer son équipe, sans passer par Swagger.
+Permettre à un client de suivre ses demandes, avec ou sans compte, à un agent de traiter les tickets et à un admin de gérer son équipe, sans passer par Swagger.
 
 ## Écrans
 
@@ -13,14 +13,16 @@ Permettre à un client de suivre ses demandes, à un agent de traiter les ticket
 | `/login`, `/register`, `/forgot-password` | Compte et session | Public |
 | `/reset-password/{uid}/{token}` | Nouveau mot de passe, depuis le lien reçu par email | Public |
 | `/invitations/{token}` | Accepter une invitation, depuis le lien reçu par email | Connecté |
+| `/aide/{slug}` | Formulaire public : écrire à une organisation sans compte | Public |
+| `/suivi/{token}` | Suivre sa demande, répondre, la rouvrir, l'ajouter à un compte | Lien reçu par email |
 | `/organizations/new` | Créer une organisation | Connecté |
 | `/organizations/{slug}/tickets` | Liste : filtres, recherche, tri, pages, export CSV (agents et admins) | Membre |
 | `/organizations/{slug}/tickets/new` | Créer un ticket | Membre |
 | `/organizations/{slug}/tickets/{number}` | Ligne de statut, conversation, notes internes, assignation, priorité | Membre |
 | `/organizations/{slug}/dashboard` | Statistiques | Admin |
-| `/organizations/{slug}/members` | Rôles et invitations | Admin |
+| `/organizations/{slug}/members` | Rôles, invitations et formulaire public (lien à copier, ouvrir ou fermer) | Admin |
 
-Hors périmètre pour l'instant : mode sombre, version anglaise, temps réel, page de profil, réglages de l'organisation, modification du texte d'un ticket ou d'un commentaire, suppressions.
+Hors périmètre pour l'instant : mode sombre, version anglaise, temps réel, page de profil, réglages de l'organisation (sauf le formulaire public), modification du texte d'un ticket ou d'un commentaire, suppressions.
 
 ## Principe visuel : la ligne de statut
 
@@ -30,12 +32,18 @@ Le statut d'un ticket est une ligne avec des arrêts. Elle montre les étapes d�
 
 | Choix | Raison | Alternative écartée |
 |-------|--------|---------------------|
-| React + Vite | Tout est derrière une connexion : pas besoin de rendu côté serveur | Next.js |
+| React + Vite | Presque tout est derrière une connexion, et les pages publiques n'ont pas à être référencées : pas besoin de rendu côté serveur | Next.js |
 | Types générés depuis OpenAPI (`openapi-typescript`, `openapi-fetch`) | Un changement de l'API devient une erreur de compilation | Types écrits à la main |
 | TanStack Query | Cache, chargement et rafraîchissement des données de l'API | `useEffect` et état global |
 | React Router | Les filtres vivent dans l'URL : une liste filtrée se partage | |
 | CSS Modules | Style propre au projet, sans dépendance | Bibliothèque de composants |
 | Vitest et Playwright | Règles testées seules, parcours complet testé dans un vrai navigateur avec la vraie API | |
+
+## Clients sans compte
+
+Le formulaire public ne demande que le nom, l'email, le sujet et la description. Après l'envoi, la page dit de regarder ses emails : elle n'affiche pas le lien de suivi, car l'adresse saisie peut être celle de quelqu'un d'autre.
+
+La page de suivi reprend la ligne de statut et la conversation des membres, sans l'assignation ni les notes internes. Le lien vaut accès : toute personne qui le possède voit la demande et peut y répondre. C'est le prix d'un suivi sans mot de passe, limité à un seul ticket par lien.
 
 ## Session
 

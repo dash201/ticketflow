@@ -257,6 +257,11 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
     <p style="font-size:.82rem">Authentification JWT (access + refresh + rotation). 3 rôles par organisation : Admin, Agent, Client. Permissions granulaires par endpoint.</p>
     <span class="badge must">MUST</span>
   </div>
+  <div class="card">
+    <h4>OF-7 : Accès client sans compte</h4>
+    <p style="font-size:.82rem">Un client n'est pas obligé d'avoir un compte : il écrit par un formulaire public, puis suit sa demande avec un lien personnel reçu par email.</p>
+    <span class="badge must">MUST</span>
+  </div>
 </div>
 
 <h3>2.2 — Objectifs techniques</h3>
@@ -286,10 +291,10 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <h3>2.3 — MoSCoW</h3>
 <table>
   <tr><th>Priorité</th><th>Périmètre</th></tr>
-  <tr><td><span class="badge must">MUST</span></td><td>Multi-tenant, CRUD tickets, workflow statuts, commentaires, historique, auth JWT, rôles, API REST, Swagger, tests, Docker</td></tr>
+  <tr><td><span class="badge must">MUST</span></td><td>Multi-tenant, CRUD tickets, accès client sans compte (formulaire public + lien de suivi), workflow statuts, commentaires, historique, auth JWT, rôles, API REST, Swagger, tests, Docker</td></tr>
   <tr><td><span class="badge should">SHOULD</span></td><td>Notifications email (Celery), filtrage avancé (django-filter), export CSV, dashboard stats par orga</td></tr>
   <tr><td><span class="badge could">COULD</span></td><td>Webhooks sortants, tags/labels personnalisés, SLA & temps de réponse, pièces jointes</td></tr>
-  <tr><td><span class="badge wont">WON'T</span></td><td>Chat en temps réel, base de connaissances, frontend intégré, facturation, analytics avancé</td></tr>
+  <tr><td><span class="badge wont">WON'T</span></td><td>Réponse à un ticket directement depuis sa boîte mail (réception d'emails), chat en temps réel, base de connaissances, frontend intégré, facturation, analytics avancé</td></tr>
 </table>
 </section>
 
@@ -317,8 +322,8 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <div class="grid2" style="max-width:66%">
   <div class="card">
     <h4>👤 Client</h4>
-    <p style="font-size:.82rem">Utilisateur final qui soumet des demandes de support. Ne voit que ses propres tickets. Peut commenter pour apporter des précisions.</p>
-    <p style="font-size:.78rem;color:var(--warn)">Rôle : <code>CLIENT</code></p>
+    <p style="font-size:.82rem">Utilisateur final qui soumet des demandes de support. Ne voit que ses propres tickets. Peut commenter pour apporter des précisions. <strong>Son compte est facultatif.</strong></p>
+    <p style="font-size:.78rem;color:var(--warn)">Avec un compte : rôle <code>CLIENT</code>. Sans compte : pas de rôle, un lien secret par ticket.</p>
   </div>
   <div class="card">
     <h4>🤖 Système</h4>
@@ -331,7 +336,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <span class="ic">🧠</span>
   <div>
     <b>Isolation multi-tenant</b>
-    Un Admin, Agent ou Client est toujours rattaché à une organisation via la table <code>Membership</code>. L'organisation agit comme filtre implicite sur toutes les requêtes ORM — un agent de l'orga A ne voit jamais les tickets de l'orga B.
+    Un Admin, un Agent ou un Client avec un compte est toujours rattaché à une organisation via la table <code>Membership</code>. Un client sans compte n'est membre d'aucune organisation : son lien n'ouvre qu'un seul ticket. L'organisation agit comme filtre implicite sur toutes les requêtes ORM — un agent de l'orga A ne voit jamais les tickets de l'orga B.
   </div>
 </div>
 </section>
@@ -344,8 +349,8 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <table>
   <tr><th>Réf</th><th>Fonctionnalité</th><th>Détail</th><th>Priorité</th></tr>
   <tr><td>ORG-01</td><td>Créer une organisation</td><td>Nom, slug (unique), plan (free/pro/enterprise). Le créateur devient Admin.</td><td><span class="badge must">MUST</span></td></tr>
-  <tr><td>ORG-02</td><td>Paramètres de l'orga</td><td>Nom, logo URL, fuseau horaire, langue par défaut, auto-assign on/off</td><td><span class="badge should">SHOULD</span></td></tr>
-  <tr><td>ORG-03</td><td>Inviter un membre</td><td>L'admin invite par email. Le membre reçoit un lien et rejoint l'orga avec le rôle spécifié (agent ou client).</td><td><span class="badge must">MUST</span></td></tr>
+  <tr><td>ORG-02</td><td>Paramètres de l'orga</td><td>Nom, logo URL, fuseau horaire, langue par défaut, auto-assign on/off, formulaire public ouvert/fermé</td><td><span class="badge should">SHOULD</span></td></tr>
+  <tr><td>ORG-03</td><td>Inviter un membre</td><td>L'admin invite par email. Le membre reçoit un lien et rejoint l'orga avec le rôle spécifié (agent ou client). Obligatoire pour les agents, facultatif pour les clients (voir 4.7).</td><td><span class="badge must">MUST</span></td></tr>
   <tr><td>ORG-04</td><td>Gérer les membres</td><td>Lister, changer le rôle, retirer un membre. L'admin ne peut pas se retirer lui-même.</td><td><span class="badge must">MUST</span></td></tr>
   <tr><td>ORG-05</td><td>Dashboard orga</td><td>Stats : tickets ouverts, temps moyen de résolution, tickets par priorité, agents les plus actifs</td><td><span class="badge should">SHOULD</span></td></tr>
 </table>
@@ -395,6 +400,17 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <tr><td>NOT-02</td><td>Notification assignation</td><td>Email à l'agent assigné.</td><td><span class="badge should">SHOULD</span></td></tr>
   <tr><td>NOT-03</td><td>Notification changement statut</td><td>Email au client quand le statut change.</td><td><span class="badge should">SHOULD</span></td></tr>
   <tr><td>NOT-04</td><td>Notification commentaire</td><td>Email aux participants du ticket.</td><td><span class="badge should">SHOULD</span></td></tr>
+  <tr><td>NOT-05</td><td>Notification du client sans compte</td><td>Confirmation avec le lien de suivi, puis un email à chaque réponse publique et changement de statut. Chaque email contient le même lien.</td><td><span class="badge must">MUST</span></td></tr>
+</table>
+
+<h3>4.7 — Module Accès sans compte</h3>
+<table>
+  <tr><th>Réf</th><th>Fonctionnalité</th><th>Détail</th><th>Priorité</th></tr>
+  <tr><td>PUB-01</td><td>Formulaire public</td><td>Une adresse par orga (<code>/aide/acme</code>), à mettre sur son site. Champs : nom, email, sujet, description. La priorité est fixée à MEDIUM, l'agent l'ajuste.</td><td><span class="badge must">MUST</span></td></tr>
+  <tr><td>PUB-02</td><td>Lien de suivi</td><td>Envoyé par email, jamais affiché à l'écran. Il ouvre un seul ticket : statut, réponses publiques, changements de statut.</td><td><span class="badge must">MUST</span></td></tr>
+  <tr><td>PUB-03</td><td>Répondre et rouvrir</td><td>Depuis le lien, avec les mêmes règles qu'un client connecté (voir 6.2).</td><td><span class="badge must">MUST</span></td></tr>
+  <tr><td>PUB-04</td><td>Fermer le formulaire</td><td>L'admin peut le fermer : les clients passent alors par une invitation. Les liens déjà envoyés continuent de marcher.</td><td><span class="badge should">SHOULD</span></td></tr>
+  <tr><td>PUB-05</td><td>Rattacher ses demandes à un compte</td><td>Un client qui crée un compte plus tard ouvre son lien et y ajoute toutes les demandes envoyées avec la même adresse. Le lien ne sert plus ensuite.</td><td><span class="badge should">SHOULD</span></td></tr>
 </table>
 </section>
 
@@ -525,6 +541,47 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
     <li>Chaque entrée affiche le type (commentaire, changement de statut, assignation)</li>
   </ul>
 </div>
+
+<h3>5.4 — Clients sans compte</h3>
+<div class="us">
+  <div class="us-header">
+    <span class="us-id">US-10</span>
+    <span class="badge must">MUST</span>
+  </div>
+  <p class="us-text">En tant que client sans compte, je veux envoyer une demande depuis un formulaire public, afin d'obtenir de l'aide sans créer de mot de passe.</p>
+  <ul class="us-criteria">
+    <li>Le nom, l'email, le sujet et la description sont obligatoires</li>
+    <li>Le ticket est créé comme les autres : numéro, statut NEW, notification des agents</li>
+    <li>Un email de confirmation contient le lien de suivi. Il ne reprend rien de ce qui a été saisi, pour que le formulaire ne serve pas à envoyer du spam</li>
+    <li>Un formulaire fermé répond comme une organisation inconnue (404)</li>
+    <li>Le nombre de demandes est limité à 10 par heure et par adresse IP</li>
+  </ul>
+</div>
+<div class="us">
+  <div class="us-header">
+    <span class="us-id">US-11</span>
+    <span class="badge must">MUST</span>
+  </div>
+  <p class="us-text">En tant que client sans compte, je veux suivre ma demande et y répondre avec le lien reçu par email, afin d'échanger avec le support sans me connecter.</p>
+  <ul class="us-criteria">
+    <li>Le lien n'ouvre que ce ticket, et un lien modifié est refusé (404)</li>
+    <li>Les notes internes, les assignations et les adresses email de l'équipe ne sont pas visibles</li>
+    <li>Une réponse sur un ticket PENDING le repasse en OPEN, et un ticket RESOLVED peut être rouvert</li>
+    <li>L'historique indique que l'action vient du client sans compte</li>
+  </ul>
+</div>
+<div class="us">
+  <div class="us-header">
+    <span class="us-id">US-12</span>
+    <span class="badge should">SHOULD</span>
+  </div>
+  <p class="us-text">En tant que client sans compte, je veux ajouter mes demandes à un compte créé plus tard, afin de les retrouver au même endroit.</p>
+  <ul class="us-criteria">
+    <li>Le compte doit avoir la même adresse email que la demande</li>
+    <li>Avoir la même adresse ne suffit pas : l'inscription ne la vérifie pas, seul le lien reçu prouve qu'elle appartient à cette personne</li>
+    <li>Toutes les demandes envoyées avec cette adresse sont rattachées, et la personne devient CLIENT des organisations concernées</li>
+  </ul>
+</div>
 </section>
 
 <!-- S6 : WORKFLOW -->
@@ -550,11 +607,11 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <tr><th>État source</th><th>État cible</th><th>Qui peut</th><th>Condition</th></tr>
   <tr><td><span class="wf-state wf-new" style="font-size:.72rem;padding:.2rem .5rem">NEW</span></td><td><span class="wf-state wf-open" style="font-size:.72rem;padding:.2rem .5rem">OPEN</span></td><td>Agent, Admin</td><td>Ticket pris en charge (assignation implicite ou explicite)</td></tr>
   <tr><td><span class="wf-state wf-open" style="font-size:.72rem;padding:.2rem .5rem">OPEN</span></td><td><span class="wf-state wf-pending" style="font-size:.72rem;padding:.2rem .5rem">PENDING</span></td><td>Agent, Admin</td><td>En attente d'une réponse du client</td></tr>
-  <tr><td><span class="wf-state wf-pending" style="font-size:.72rem;padding:.2rem .5rem">PENDING</span></td><td><span class="wf-state wf-open" style="font-size:.72rem;padding:.2rem .5rem">OPEN</span></td><td>Agent, Admin, Client</td><td>Le client répond (commentaire) ou l'agent reprend</td></tr>
+  <tr><td><span class="wf-state wf-pending" style="font-size:.72rem;padding:.2rem .5rem">PENDING</span></td><td><span class="wf-state wf-open" style="font-size:.72rem;padding:.2rem .5rem">OPEN</span></td><td>Agent, Admin, Client (avec ou sans compte)</td><td>Le client répond (commentaire) ou l'agent reprend</td></tr>
   <tr><td><span class="wf-state wf-open" style="font-size:.72rem;padding:.2rem .5rem">OPEN</span></td><td><span class="wf-state wf-resolved" style="font-size:.72rem;padding:.2rem .5rem">RESOLVED</span></td><td>Agent, Admin</td><td>Le problème est résolu</td></tr>
   <tr><td><span class="wf-state wf-pending" style="font-size:.72rem;padding:.2rem .5rem">PENDING</span></td><td><span class="wf-state wf-resolved" style="font-size:.72rem;padding:.2rem .5rem">RESOLVED</span></td><td>Agent, Admin</td><td>Résolu sans réponse du client</td></tr>
   <tr><td><span class="wf-state wf-resolved" style="font-size:.72rem;padding:.2rem .5rem">RESOLVED</span></td><td><span class="wf-state wf-closed" style="font-size:.72rem;padding:.2rem .5rem">CLOSED</span></td><td>Agent, Admin, Système</td><td>Confirmation manuelle ou auto-close après 7 jours</td></tr>
-  <tr><td><span class="wf-state wf-resolved" style="font-size:.72rem;padding:.2rem .5rem">RESOLVED</span></td><td><span class="wf-state wf-open" style="font-size:.72rem;padding:.2rem .5rem">OPEN</span></td><td>Client</td><td>Le client rouvre — le problème persiste</td></tr>
+  <tr><td><span class="wf-state wf-resolved" style="font-size:.72rem;padding:.2rem .5rem">RESOLVED</span></td><td><span class="wf-state wf-open" style="font-size:.72rem;padding:.2rem .5rem">OPEN</span></td><td>Client (avec ou sans compte)</td><td>Le client rouvre — le problème persiste</td></tr>
   <tr><td><span class="wf-state wf-closed" style="font-size:.72rem;padding:.2rem .5rem">CLOSED</span></td><td><span class="wf-state wf-open" style="font-size:.72rem;padding:.2rem .5rem">OPEN</span></td><td>Admin</td><td>Réouverture exceptionnelle</td></tr>
 </table>
 
@@ -568,18 +625,18 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 
 <h3>6.3 — Matrice de permissions par rôle</h3>
 <table>
-  <tr><th>Action</th><th>Client</th><th>Agent</th><th>Admin</th></tr>
-  <tr><td>Créer un ticket</td><td>✅</td><td>✅</td><td>✅</td></tr>
-  <tr><td>Voir ses propres tickets</td><td>✅</td><td>✅</td><td>✅</td></tr>
-  <tr><td>Voir tous les tickets de l'orga</td><td>❌</td><td>✅</td><td>✅</td></tr>
-  <tr><td>Changer le statut</td><td>⚡ (réouverture seulement)</td><td>✅</td><td>✅</td></tr>
-  <tr><td>Assigner un ticket</td><td>❌</td><td>✅</td><td>✅</td></tr>
-  <tr><td>Commentaire public</td><td>✅</td><td>✅</td><td>✅</td></tr>
-  <tr><td>Commentaire interne</td><td>❌</td><td>✅</td><td>✅</td></tr>
-  <tr><td>Inviter un membre</td><td>❌</td><td>❌</td><td>✅</td></tr>
-  <tr><td>Gérer les membres</td><td>❌</td><td>❌</td><td>✅</td></tr>
-  <tr><td>Voir le dashboard</td><td>❌</td><td>❌</td><td>✅</td></tr>
-  <tr><td>Supprimer un ticket</td><td>❌</td><td>❌</td><td>✅ (soft delete)</td></tr>
+  <tr><th>Action</th><th>Client sans compte</th><th>Client</th><th>Agent</th><th>Admin</th></tr>
+  <tr><td>Créer un ticket</td><td>✅ (formulaire public)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+  <tr><td>Voir ses propres tickets</td><td>⚡ (un ticket par lien)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+  <tr><td>Voir tous les tickets de l'orga</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td></tr>
+  <tr><td>Changer le statut</td><td>⚡ (réouverture seulement)</td><td>⚡ (réouverture seulement)</td><td>✅</td><td>✅</td></tr>
+  <tr><td>Assigner un ticket</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td></tr>
+  <tr><td>Commentaire public</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+  <tr><td>Commentaire interne</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td></tr>
+  <tr><td>Inviter un membre</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td></tr>
+  <tr><td>Gérer les membres</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td></tr>
+  <tr><td>Voir le dashboard</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td></tr>
+  <tr><td>Supprimer un ticket</td><td>❌</td><td>❌</td><td>❌</td><td>✅ (soft delete)</td></tr>
 </table>
 </section>
 
@@ -594,6 +651,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
       Isolation multi-tenant vérifiée par tests automatisés (un user ne peut jamais accéder aux données d'une autre orga).
       Protection OWASP : pas de SQL injection (ORM), pas de mass assignment (serializer fields explicites), pas d'IDOR (QuerySet filtré par orga), rate limiting (throttling DRF).
       JWT avec rotation du refresh token et blacklist.
+      Le lien de suivi d'un client sans compte est l'identifiant du ticket signé avec <code>SECRET_KEY</code> : rien n'est stocké, et une fuite de la base ne permet pas de fabriquer un lien.
     </p>
   </div>
   <div class="card">
@@ -835,6 +893,13 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <div class="box warn">
   <span class="ic">⚡</span>
   <div>
+    <b>Évolution ajoutée après ce planning</b><br>
+    T25 : accès client sans compte (formulaire public, lien de suivi, rattachement à un compte, écrans et tests). Estimation : 3 jours, non comptés dans les 25.5 jours ni dans le diagramme. Dépendances : T16, T19, T20.
+  </div>
+</div>
+<div class="box warn">
+  <span class="ic">⚡</span>
+  <div>
     <b>Parallélisme possible</b>
     Certaines tâches peuvent avancer en parallèle si tu découpes bien tes branches git : P3 (Orga) et P4 (Tickets) partagent la dépendance sur T4 (User model) mais sont indépendantes entre elles. P7 (Celery) peut démarrer dès T2 (Docker/Redis). Le chemin critique reste T1→T4→T5→T7→T8→T9→T12→T14→T19→T24.
   </div>
@@ -911,6 +976,17 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <tr><th>Méthode</th><th>Endpoint</th><th>Description</th><th>Rôle min.</th></tr>
   <tr><td><span class="fb a">GET</span></td><td><code>/organizations/{slug}/tickets/{number}/history/</code></td><td>Timeline du ticket</td><td>Member *</td></tr>
 </table>
+
+<h3>17.6 — Accès sans compte</h3>
+<table>
+  <tr><th>Méthode</th><th>Endpoint</th><th>Description</th><th>Accès</th></tr>
+  <tr><td><span class="fb a">GET</span></td><td><code>/public/organizations/{slug}/</code></td><td>Nom et logo de l'organisation, pour le formulaire</td><td>Public</td></tr>
+  <tr><td><span class="fb g">POST</span></td><td><code>/public/organizations/{slug}/tickets/</code></td><td>Envoyer une demande. Le lien de suivi part par email</td><td>Public</td></tr>
+  <tr><td><span class="fb a">GET</span></td><td><code>/public/tickets/{token}/</code></td><td>Voir le ticket et ses réponses publiques</td><td>Lien secret</td></tr>
+  <tr><td><span class="fb g">POST</span></td><td><code>/public/tickets/{token}/comments/</code></td><td>Répondre</td><td>Lien secret</td></tr>
+  <tr><td><span class="fb w">PATCH</span></td><td><code>/public/tickets/{token}/status/</code></td><td>Rouvrir le ticket</td><td>Lien secret</td></tr>
+  <tr><td><span class="fb g">POST</span></td><td><code>/public/tickets/{token}/claim/</code></td><td>Rattacher ses demandes à son compte</td><td>Lien secret + authentifié</td></tr>
+</table>
 </section>
 
 <!-- S18 : ARCHITECTURE PROJET -->
@@ -957,6 +1033,9 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 │&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># création, statut, assignation, commentaires</span><br>
 │&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">state_machine.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># TRANSITIONS + validate()</span><br>
 │&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">notifications.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># qui prévenir, et quand</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">guests.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># lien de suivi, rattachement à un compte</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">public_views.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># formulaire public et suivi</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">public_urls.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># routes /api/v1/public/</span><br>
 │&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">reports.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dashboard et export CSV</span><br>
 │&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">permissions.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># CanEditTicket</span><br>
 │&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">filters.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># TicketFilter (django-filter)</span><br>
