@@ -214,7 +214,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <table>
   <tr><th>Critère</th><th>Zendesk</th><th>Freshdesk</th><th>TicketFlow</th></tr>
   <tr><td>Modèle</td><td>SaaS propriétaire</td><td>SaaS propriétaire</td><td>Open-source, self-hosted</td></tr>
-  <tr><td>Multi-tenant</td><td>Oui (SaaS natif)</td><td>Oui (SaaS natif)</td><td>Oui (shared DB, schema isolation)</td></tr>
+  <tr><td>Multi-tenant</td><td>Oui (SaaS natif)</td><td>Oui (SaaS natif)</td><td>Oui (base et tables partagées, données filtrées par organisation)</td></tr>
   <tr><td>API REST</td><td>Oui</td><td>Oui</td><td>Oui — API-first</td></tr>
   <tr><td>Prix</td><td>$19-115/agent/mois</td><td>$15-79/agent/mois</td><td>Gratuit</td></tr>
   <tr><td>Complexité</td><td>Élevée (200+ features)</td><td>Élevée</td><td>Ciblée (core features)</td></tr>
@@ -608,7 +608,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <div class="card">
     <h4>🧪 Testabilité</h4>
     <p style="font-size:.82rem">
-      Couverture &gt; 80%. Tests d'isolation multi-tenant dédiés. Factory Boy pour les fixtures. Tests paramétrés pour les permissions (chaque combinaison rôle × action). CI qui bloque le merge si les tests échouent.
+      Couverture &gt; 80%. Tests d'isolation multi-tenant dédiés. Tests paramétrés pour les permissions (chaque combinaison rôle × action). CI qui bloque le merge si les tests échouent.
     </p>
   </div>
   <div class="card">
@@ -639,7 +639,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <table>
   <tr><th>Couche</th><th>Technologie</th><th>Justification</th></tr>
   <tr><td>Langage</td><td>Python 3.12+</td><td>Typage moderne, performance améliorée</td></tr>
-  <tr><td>Framework</td><td>Django 5.x + DRF 3.15+</td><td>ORM mature, écosystème riche, batteries included</td></tr>
+  <tr><td>Framework</td><td>Django 6.0 + DRF 3.17</td><td>ORM mature, écosystème riche, batteries included</td></tr>
   <tr><td>Auth</td><td>Simple JWT</td><td>Access/refresh/rotation/blacklist — standard industrie</td></tr>
   <tr><td>Docs API</td><td>drf-spectacular</td><td>OpenAPI 3.0, Swagger UI, Redoc intégré</td></tr>
   <tr><td>Filtrage</td><td>django-filter</td><td>Filtrage déclaratif, intégration DRF native</td></tr>
@@ -648,7 +648,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <tr><td>Tâches async</td><td>Celery 5.x</td><td>Emails, auto-close tickets, tâches planifiées</td></tr>
   <tr><td>Containerisation</td><td>Docker + docker-compose</td><td>Environnement reproductible, déploiement simplifié</td></tr>
   <tr><td>CI</td><td>GitHub Actions</td><td>Lint (ruff) + tests (pytest) + check --deploy</td></tr>
-  <tr><td>Tests</td><td>pytest + pytest-django + Factory Boy</td><td>Fixtures élégantes, tests paramétrés, couverture</td></tr>
+  <tr><td>Tests</td><td>pytest + pytest-django</td><td>Fixtures élégantes, tests paramétrés, couverture</td></tr>
   <tr><td>Linting</td><td>ruff</td><td>Remplace flake8 + isort + black — tout-en-un, rapide</td></tr>
 </table>
 </section>

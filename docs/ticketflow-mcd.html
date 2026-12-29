@@ -143,7 +143,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   <!-- Entity: ORGANIZATION -->
   <rect x="360" y="50" width="170" height="60" rx="6" fill="rgba(102,187,106,.1)" stroke="#66bb6a" stroke-width="2"/>
   <text x="445" y="85" text-anchor="middle" fill="#66bb6a" font-family="Inter,sans-serif" font-size="14" font-weight="700">ORGANIZATION</text>
-  <text x="445" y="100" text-anchor="middle" fill="#6b7a8d" font-family="Fira Code,monospace" font-size="9">name, slug, auto_assign</text>
+  <text x="445" y="100" text-anchor="middle" fill="#6b7a8d" font-family="Fira Code,monospace" font-size="9">name, slug, plan, auto_assign</text>
 
   <!-- Association: MEMBERSHIP -->
   <polygon points="245,80 305,50 365,80 305,110" fill="rgba(171,125,246,.08)" stroke="#ab7df6" stroke-width="2"/>
@@ -273,7 +273,11 @@ tr:hover td{background:rgba(255,255,255,.02)}
     <span class="entity-attr">name</span> <span class="entity-type">VARCHAR(100) NOT NULL</span> |
     <span class="entity-attr">slug</span> <span class="entity-type">VARCHAR(100) UNIQUE NOT NULL</span> |
     <span class="entity-fk">owner_id</span> <span class="entity-type">UUID FK → users_user(id) NOT NULL</span> |
+    <span class="entity-attr">plan</span> <span class="entity-type">VARCHAR(10) DEFAULT 'FREE'</span> |
     <span class="entity-attr">auto_assign</span> <span class="entity-type">BOOLEAN DEFAULT FALSE</span> |
+    <span class="entity-attr">logo_url</span> <span class="entity-type">VARCHAR(500)</span> |
+    <span class="entity-attr">timezone</span> <span class="entity-type">VARCHAR(50) DEFAULT 'Africa/Lagos'</span> |
+    <span class="entity-attr">language</span> <span class="entity-type">VARCHAR(2) DEFAULT 'fr'</span> |
     <span class="entity-attr">created_at</span> <span class="entity-type">TIMESTAMPTZ NOT NULL</span> |
     <span class="entity-attr">updated_at</span> <span class="entity-type">TIMESTAMPTZ NOT NULL</span>
   </p>
