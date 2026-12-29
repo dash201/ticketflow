@@ -5,18 +5,6 @@
 .reference { color: var(--muted); }
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; margin-top: 28px; }
 
-.timeline { display: grid; gap: 16px; }
-.message { justify-self: start; max-width: 68ch; padding: 14px 18px; background: var(--panel); border-radius: 4px 16px 16px 16px; }
-.message p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.message header { display: flex; flex-wrap: wrap; gap: 0 10px; margin-bottom: 4px; font-size: 0.875rem; color: var(--muted); }
-.message header strong { font-weight: 600; color: var(--ink); }
-.internal { background: var(--internal); color: var(--internal-ink); }
-.internal header, .internal header strong { color: var(--internal-muted); }
-.event { padding-left: 18px; font-size: 0.9375rem; color: var(--muted); overflow-wrap: anywhere; }
-
-.composer { display: grid; gap: 14px; margin-top: 28px; padding: 18px; background: var(--panel); border-radius: var(--panel-radius); }
-.composer.note { background: var(--internal); }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: flex-end; }
 .check { display: flex; gap: 10px; align-items: center; margin-right: auto; }
 
 .side { display: grid; gap: 18px; align-content: start; }
@@ -25,6 +13,7 @@
 .side dd { overflow-wrap: anywhere; }
 .assign { display: grid; gap: 4px; justify-items: start; }
 .assign > div { width: 100%; }
+.logo { max-width: 160px; max-height: 48px; }
 
 @media (max-width: 860px) {
   .columns { grid-template-columns: minmax(0, 1fr); }

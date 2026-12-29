@@ -8,7 +8,9 @@ import { Button, buttonClass, Empty, ErrorNotice, Field, Loading, SelectField } 
 import {
   ORDERINGS, PAGE_SIZE, PRIORITIES, readFilters, updateFilters, type Assigned, type Filters, type Ordering,
 } from '../lib/filters'
-import { formatAge, formatDateTime, fullName, ORDERING_LABELS, PRIORITY_LABELS, STATUS_LABELS } from '../lib/labels'
+import {
+  formatAge, formatDateTime, fullName, ORDERING_LABELS, PRIORITY_LABELS, requesterName, STATUS_LABELS,
+} from '../lib/labels'
 import { STATUSES } from '../lib/workflow'
 import styles from './Tickets.module.css'
 
@@ -147,7 +149,7 @@ function TicketTable({ tickets, stale }: { tickets: Ticket[]; stale: boolean }) 
           <tr key={ticket.id}>
             <td className={styles.subject}>
               <Link to={String(ticket.number)}>{ticket.subject}</Link>
-              <span className={styles.reference}>{ticket.reference}, {fullName(ticket.created_by)}</span>
+              <span className={styles.reference}>{ticket.reference}, {requesterName(ticket)}</span>
             </td>
             <td><StatusMark status={ticket.status} /></td>
             <td className={ticket.priority === 'URGENT' ? styles.urgent : undefined}>{PRIORITY_LABELS[ticket.priority]}</td>

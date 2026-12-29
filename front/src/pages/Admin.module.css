@@ -22,6 +22,9 @@
 .bar { height: 14px; background: var(--ink); border-radius: 0 4px 4px 0; }
 .track span { font-weight: 600; }
 
+.link { overflow-wrap: anywhere; font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+
 .list { background: var(--panel); border-radius: var(--panel-radius); }
 .list li { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 20px; }
 .list li + li { border-top: 1px solid var(--soft-line); }

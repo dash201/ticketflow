@@ -7,15 +7,24 @@ export function namesByEmail(ticket: TicketDetail): Map<string, string> {
   return new Map(people.filter((person) => person !== null).map((person) => [person.email, fullName(person)]))
 }
 
-/** Raconte un changement en une phrase. Sans auteur, c'est TicketFlow qui l'a fait. */
-export function describeChange(entry: TimelineEntry, names: Map<string, string>): string {
-  const who = entry.author ? names.get(entry.author.email) ?? entry.author.email : null
+/** Nom de l'auteur, ou null si TicketFlow a agi seul. */
+export function authorName(entry: TimelineEntry, names: Map<string, string>, guestName: string): string | null {
+  if (entry.by_guest) return guestName
+  return entry.author ? names.get(entry.author.email) ?? entry.author.email : null
+}
+
+export function describeStatus(who: string | null, status?: string | null): string {
+  const label = STATUS_LABELS[status as Status]
+  return who ? `${who} a changé le statut : ${label}` : `Statut changé automatiquement : ${label}`
+}
+
+/** Raconte un changement en une phrase. */
+export function describeChange(entry: TimelineEntry, names: Map<string, string>, guestName = ''): string {
+  const who = authorName(entry, names, guestName)
   const to = entry.new_value
   switch (entry.type) {
-    case 'status': {
-      const label = STATUS_LABELS[to as Status]
-      return who ? `${who} a changé le statut : ${label}` : `Statut changé automatiquement : ${label}`
-    }
+    case 'status':
+      return describeStatus(who, to)
     case 'priority':
       return `${who ?? 'TicketFlow'} a changé la priorité : ${PRIORITY_LABELS[to as Priority]}`
     default: {

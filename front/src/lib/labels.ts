@@ -1,4 +1,4 @@
-import type { Priority, Role, Status, User } from '../api/types'
+import type { Priority, Role, Status, Ticket, User } from '../api/types'
 import type { Ordering } from './filters'
 
 export const STATUS_LABELS: Record<Status, string> = {
@@ -27,6 +27,10 @@ export const ORDERING_LABELS: Record<Ordering, string> = {
 
 export const fullName = ({ first_name = '', last_name = '', email }: Omit<Partial<User>, 'email'> & { email: string }) =>
   `${first_name} ${last_name}`.trim() || email
+
+/** La personne qui a créé le ticket : un membre, ou un client sans compte. */
+export const requesterName = (ticket: Pick<Ticket, 'created_by' | 'guest_name'>): string =>
+  ticket.created_by ? fullName(ticket.created_by) : ticket.guest_name
 
 const dateTime = new Intl.DateTimeFormat('fr', { dateStyle: 'long', timeStyle: 'short' })
 const day = new Intl.DateTimeFormat('fr', { dateStyle: 'medium' })

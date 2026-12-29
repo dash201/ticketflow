@@ -441,6 +441,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/organizations/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Présente l'organisation à qui le formulaire public écrit. */
+        get: operations["v1_public_organizations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/organizations/{slug}/tickets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Crée un ticket sans compte. Le lien de suivi est envoyé par email, jamais dans la réponse. */
+        post: operations["v1_public_organizations_tickets_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tickets/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Affiche le ticket à la personne qui l'a envoyé. */
+        get: operations["v1_public_tickets_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tickets/{token}/claim/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Rattache au compte connecté toutes les demandes envoyées avec son email. */
+        post: operations["v1_public_tickets_claim_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tickets/{token}/comments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ajoute une réponse au ticket. */
+        post: operations["v1_public_tickets_comments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/tickets/{token}/status/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Rouvre le ticket. Le workflow refuse les autres changements. */
+        patch: operations["v1_public_tickets_status_partial_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -465,10 +567,16 @@ export interface components {
          * @enum {string}
          */
         ChangeStatusStatusEnum: "NEW" | "OPEN" | "PENDING" | "RESOLVED" | "CLOSED";
+        ClaimedTicket: {
+            organization: string;
+            /** Numéro */
+            readonly number: number;
+        };
         Comment: {
             /** Format: uuid */
             readonly id: string;
-            readonly author: components["schemas"]["User"];
+            readonly author: components["schemas"]["User"] | null;
+            readonly by_guest: boolean;
             /** Texte */
             body: string;
             /** Interne */
@@ -496,6 +604,11 @@ export interface components {
             slug?: string;
             /** Assignation automatique */
             auto_assign?: boolean;
+            /**
+             * Formulaire public
+             * @description Permet à un client de créer un ticket sans compte ni invitation.
+             */
+            public_form?: boolean;
             /**
              * Logo
              * Format: uri
@@ -527,6 +640,52 @@ export interface components {
             average_resolution_hours: number | null;
             most_active_agents: components["schemas"]["ActiveAgent"][];
         };
+        GuestCommentRequest: {
+            body: string;
+        };
+        GuestRequestRequest: {
+            name: string;
+            /** Format: email */
+            email: string;
+            subject: string;
+            description: string;
+        };
+        GuestTicket: {
+            organization: string;
+            readonly reference: string;
+            /** Sujet */
+            readonly subject: string;
+            readonly description: string;
+            /** Statut */
+            readonly status: components["schemas"]["TicketStatusEnum"];
+            /** Nom du client sans compte */
+            readonly guest_name: string;
+            /**
+             * Créé le
+             * Format: date-time
+             */
+            readonly created_at: string;
+            readonly timeline: components["schemas"]["GuestTimelineEntry"][];
+        };
+        /** @description Une entrée vue par un client sans compte : des noms, jamais les adresses de l'équipe. */
+        GuestTimelineEntry: {
+            type: components["schemas"]["GuestTimelineEntryTypeEnum"];
+            /** Format: uuid */
+            id: string;
+            author: string | null;
+            by_guest: boolean;
+            /** Format: date-time */
+            created_at: string;
+            body?: string;
+            old_value?: string | null;
+            new_value?: string | null;
+        };
+        /**
+         * @description * `comment` - comment
+         *     * `status` - status
+         * @enum {string}
+         */
+        GuestTimelineEntryTypeEnum: "comment" | "status";
         Invitation: {
             /** Format: uuid */
             readonly id: string;
@@ -595,6 +754,11 @@ export interface components {
             readonly plan: components["schemas"]["PlanEnum"];
             /** Assignation automatique */
             auto_assign?: boolean;
+            /**
+             * Formulaire public
+             * @description Permet à un client de créer un ticket sans compte ni invitation.
+             */
+            public_form?: boolean;
             /**
              * Logo
              * Format: uri
@@ -741,6 +905,11 @@ export interface components {
             /** Assignation automatique */
             auto_assign?: boolean;
             /**
+             * Formulaire public
+             * @description Permet à un client de créer un ticket sans compte ni invitation.
+             */
+            public_form?: boolean;
+            /**
              * Logo
              * Format: uri
              */
@@ -804,6 +973,15 @@ export interface components {
             /** Nom */
             last_name?: string;
         };
+        PublicOrganization: {
+            /** Nom */
+            name: string;
+            /**
+             * Logo
+             * Format: uri
+             */
+            logo_url?: string;
+        };
         Refresh: {
             refresh: string;
             readonly access: string;
@@ -845,7 +1023,14 @@ export interface components {
             readonly status: components["schemas"]["TicketStatusEnum"];
             /** Priorité */
             priority?: components["schemas"]["PriorityEnum"];
-            readonly created_by: components["schemas"]["User"];
+            readonly created_by: components["schemas"]["User"] | null;
+            /** Nom du client sans compte */
+            readonly guest_name: string;
+            /**
+             * Email du client sans compte
+             * Format: email
+             */
+            readonly guest_email: string;
             readonly assigned_to: components["schemas"]["User"] | null;
             /**
              * Créé le
@@ -876,7 +1061,14 @@ export interface components {
             readonly status: components["schemas"]["TicketStatusEnum"];
             /** Priorité */
             priority?: components["schemas"]["PriorityEnum"];
-            readonly created_by: components["schemas"]["User"];
+            readonly created_by: components["schemas"]["User"] | null;
+            /** Nom du client sans compte */
+            readonly guest_name: string;
+            /**
+             * Email du client sans compte
+             * Format: email
+             */
+            readonly guest_email: string;
             readonly assigned_to: components["schemas"]["User"] | null;
             /**
              * Créé le
@@ -894,6 +1086,9 @@ export interface components {
              */
             readonly resolved_at: string | null;
             readonly timeline: components["schemas"]["TimelineEntry"][];
+        };
+        TicketReference: {
+            readonly reference: string;
         };
         TicketRequest: {
             /** Sujet */
@@ -913,10 +1108,11 @@ export interface components {
         TicketStatusEnum: "NEW" | "OPEN" | "PENDING" | "RESOLVED" | "CLOSED";
         /** @description Une entrée de l'historique : un commentaire, ou un changement avec ses valeurs. */
         TimelineEntry: {
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["TimelineEntryTypeEnum"];
             /** Format: uuid */
             id: string;
             author: components["schemas"]["User"] | null;
+            by_guest: boolean;
             /** Format: date-time */
             created_at: string;
             body?: string;
@@ -926,6 +1122,14 @@ export interface components {
             old_value?: string | null;
             new_value?: string | null;
         };
+        /**
+         * @description * `comment` - comment
+         *     * `status` - status
+         *     * `priority` - priority
+         *     * `assigned_to` - assigned_to
+         * @enum {string}
+         */
+        TimelineEntryTypeEnum: "comment" | "status" | "priority" | "assigned_to";
         TokenObtainPair: {
             readonly access: string;
             readonly refresh: string;
@@ -938,18 +1142,11 @@ export interface components {
             access: string;
             refresh: string;
         };
-        /**
-         * @description * `comment` - comment
-         *     * `status` - status
-         *     * `priority` - priority
-         *     * `assigned_to` - assigned_to
-         * @enum {string}
-         */
-        TypeEnum: "comment" | "status" | "priority" | "assigned_to";
         UpdateComment: {
             /** Format: uuid */
             readonly id: string;
-            readonly author: components["schemas"]["User"];
+            readonly author: components["schemas"]["User"] | null;
+            readonly by_guest: boolean;
             /** Texte */
             body: string;
             /** Interne */
@@ -1871,6 +2068,150 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                };
+            };
+        };
+    };
+    v1_public_organizations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicOrganization"];
+                };
+            };
+        };
+    };
+    v1_public_organizations_tickets_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GuestRequestRequest"];
+                "multipart/form-data": components["schemas"]["GuestRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketReference"];
+                };
+            };
+        };
+    };
+    v1_public_tickets_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestTicket"];
+                };
+            };
+        };
+    };
+    v1_public_tickets_claim_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimedTicket"];
+                };
+            };
+        };
+    };
+    v1_public_tickets_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestCommentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GuestCommentRequest"];
+                "multipart/form-data": components["schemas"]["GuestCommentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestTicket"];
+                };
+            };
+        };
+    };
+    v1_public_tickets_status_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedChangeStatusRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedChangeStatusRequest"];
+                "multipart/form-data": components["schemas"]["PatchedChangeStatusRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestTicket"];
                 };
             };
         };

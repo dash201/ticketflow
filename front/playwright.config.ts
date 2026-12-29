@@ -8,6 +8,7 @@ export default defineConfig({
   testDir: 'e2e',
   forbidOnly: Boolean(process.env.CI),
   workers: 2,
+  fullyParallel: true, // chaque parcours a ses propres comptes ou tickets
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: FRONT,

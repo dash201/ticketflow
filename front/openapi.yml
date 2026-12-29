@@ -1119,6 +1119,169 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/public/organizations/{slug}/:
+    get:
+      operationId: v1_public_organizations_retrieve
+      description: Présente l'organisation à qui le formulaire public écrit.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicOrganization'
+          description: ''
+  /api/v1/public/organizations/{slug}/tickets/:
+    post:
+      operationId: v1_public_organizations_tickets_create
+      description: Crée un ticket sans compte. Le lien de suivi est envoyé par email,
+        jamais dans la réponse.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuestRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuestRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketReference'
+          description: ''
+  /api/v1/public/tickets/{token}/:
+    get:
+      operationId: v1_public_tickets_retrieve
+      description: Affiche le ticket à la personne qui l'a envoyé.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestTicket'
+          description: ''
+  /api/v1/public/tickets/{token}/claim/:
+    post:
+      operationId: v1_public_tickets_claim_create
+      description: Rattache au compte connecté toutes les demandes envoyées avec son
+        email.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimedTicket'
+          description: ''
+  /api/v1/public/tickets/{token}/comments/:
+    post:
+      operationId: v1_public_tickets_comments_create
+      description: Ajoute une réponse au ticket.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestCommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuestCommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuestCommentRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestTicket'
+          description: ''
+  /api/v1/public/tickets/{token}/status/:
+    patch:
+      operationId: v1_public_tickets_status_partial_update
+      description: Rouvre le ticket. Le workflow refuse les autres changements.
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChangeStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedChangeStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedChangeStatusRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestTicket'
+          description: ''
 components:
   schemas:
     AcceptInvitationRequest:
@@ -1168,6 +1331,18 @@ components:
         * `PENDING` - PENDING
         * `RESOLVED` - RESOLVED
         * `CLOSED` - CLOSED
+    ClaimedTicket:
+      type: object
+      properties:
+        organization:
+          type: string
+        number:
+          type: integer
+          readOnly: true
+          title: Numéro
+      required:
+      - number
+      - organization
     Comment:
       type: object
       properties:
@@ -1178,6 +1353,10 @@ components:
         author:
           allOf:
           - $ref: '#/components/schemas/User'
+          readOnly: true
+          nullable: true
+        by_guest:
+          type: boolean
           readOnly: true
         body:
           type: string
@@ -1198,6 +1377,7 @@ components:
       required:
       - author
       - body
+      - by_guest
       - created_at
       - id
       - updated_at
@@ -1229,6 +1409,10 @@ components:
         auto_assign:
           type: boolean
           title: Assignation automatique
+        public_form:
+          type: boolean
+          title: Formulaire public
+          description: Permet à un client de créer un ticket sans compte ni invitation.
         logo_url:
           type: string
           format: uri
@@ -1278,6 +1462,123 @@ components:
       - open_tickets
       - open_tickets_by_priority
       - tickets_by_status
+    GuestCommentRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 10000
+      required:
+      - body
+    GuestRequestRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          minLength: 1
+          maxLength: 10000
+      required:
+      - description
+      - email
+      - name
+      - subject
+    GuestTicket:
+      type: object
+      properties:
+        organization:
+          type: string
+        reference:
+          type: string
+          readOnly: true
+        subject:
+          type: string
+          readOnly: true
+          title: Sujet
+        description:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/TicketStatusEnum'
+          readOnly: true
+          title: Statut
+        guest_name:
+          type: string
+          readOnly: true
+          title: Nom du client sans compte
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Créé le
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuestTimelineEntry'
+          readOnly: true
+      required:
+      - created_at
+      - description
+      - guest_name
+      - organization
+      - reference
+      - status
+      - subject
+      - timeline
+    GuestTimelineEntry:
+      type: object
+      description: 'Une entrée vue par un client sans compte : des noms, jamais les
+        adresses de l''équipe.'
+      properties:
+        type:
+          $ref: '#/components/schemas/GuestTimelineEntryTypeEnum'
+        id:
+          type: string
+          format: uuid
+        author:
+          type: string
+          nullable: true
+        by_guest:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        body:
+          type: string
+        old_value:
+          type: string
+          nullable: true
+        new_value:
+          type: string
+          nullable: true
+      required:
+      - author
+      - by_guest
+      - created_at
+      - id
+      - type
+    GuestTimelineEntryTypeEnum:
+      enum:
+      - comment
+      - status
+      type: string
+      description: |-
+        * `comment` - comment
+        * `status` - status
     Invitation:
       type: object
       properties:
@@ -1402,6 +1703,10 @@ components:
         auto_assign:
           type: boolean
           title: Assignation automatique
+        public_form:
+          type: boolean
+          title: Formulaire public
+          description: Permet à un client de créer un ticket sans compte ni invitation.
         logo_url:
           type: string
           format: uri
@@ -1640,6 +1945,10 @@ components:
         auto_assign:
           type: boolean
           title: Assignation automatique
+        public_form:
+          type: boolean
+          title: Formulaire public
+          description: Permet à un client de créer un ticket sans compte ni invitation.
         logo_url:
           type: string
           format: uri
@@ -1746,6 +2055,20 @@ components:
       required:
       - email
       - id
+    PublicOrganization:
+      type: object
+      properties:
+        name:
+          type: string
+          title: Nom
+          maxLength: 100
+        logo_url:
+          type: string
+          format: uri
+          title: Logo
+          maxLength: 500
+      required:
+      - name
     Refresh:
       type: object
       properties:
@@ -1844,6 +2167,16 @@ components:
           allOf:
           - $ref: '#/components/schemas/User'
           readOnly: true
+          nullable: true
+        guest_name:
+          type: string
+          readOnly: true
+          title: Nom du client sans compte
+        guest_email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email du client sans compte
         assigned_to:
           allOf:
           - $ref: '#/components/schemas/User'
@@ -1870,6 +2203,8 @@ components:
       - created_at
       - created_by
       - description
+      - guest_email
+      - guest_name
       - id
       - number
       - reference
@@ -1910,6 +2245,16 @@ components:
           allOf:
           - $ref: '#/components/schemas/User'
           readOnly: true
+          nullable: true
+        guest_name:
+          type: string
+          readOnly: true
+          title: Nom du client sans compte
+        guest_email:
+          type: string
+          format: email
+          readOnly: true
+          title: Email du client sans compte
         assigned_to:
           allOf:
           - $ref: '#/components/schemas/User'
@@ -1941,6 +2286,8 @@ components:
       - created_at
       - created_by
       - description
+      - guest_email
+      - guest_name
       - id
       - number
       - reference
@@ -1949,6 +2296,14 @@ components:
       - subject
       - timeline
       - updated_at
+    TicketReference:
+      type: object
+      properties:
+        reference:
+          type: string
+          readOnly: true
+      required:
+      - reference
     TicketRequest:
       type: object
       properties:
@@ -1987,7 +2342,7 @@ components:
         avec ses valeurs.'
       properties:
         type:
-          $ref: '#/components/schemas/TypeEnum'
+          $ref: '#/components/schemas/TimelineEntryTypeEnum'
         id:
           type: string
           format: uuid
@@ -1995,6 +2350,8 @@ components:
           allOf:
           - $ref: '#/components/schemas/User'
           nullable: true
+        by_guest:
+          type: boolean
         created_at:
           type: string
           format: date-time
@@ -2013,9 +2370,22 @@ components:
           nullable: true
       required:
       - author
+      - by_guest
       - created_at
       - id
       - type
+    TimelineEntryTypeEnum:
+      enum:
+      - comment
+      - status
+      - priority
+      - assigned_to
+      type: string
+      description: |-
+        * `comment` - comment
+        * `status` - status
+        * `priority` - priority
+        * `assigned_to` - assigned_to
     TokenObtainPair:
       type: object
       properties:
@@ -2052,18 +2422,6 @@ components:
       required:
       - access
       - refresh
-    TypeEnum:
-      enum:
-      - comment
-      - status
-      - priority
-      - assigned_to
-      type: string
-      description: |-
-        * `comment` - comment
-        * `status` - status
-        * `priority` - priority
-        * `assigned_to` - assigned_to
     UpdateComment:
       type: object
       properties:
@@ -2074,6 +2432,10 @@ components:
         author:
           allOf:
           - $ref: '#/components/schemas/User'
+          readOnly: true
+          nullable: true
+        by_guest:
+          type: boolean
           readOnly: true
         body:
           type: string
@@ -2095,6 +2457,7 @@ components:
       required:
       - author
       - body
+      - by_guest
       - created_at
       - id
       - is_internal

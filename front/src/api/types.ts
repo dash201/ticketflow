@@ -11,6 +11,7 @@ export type Dashboard = Schemas['Dashboard']
 export type Ticket = Required<Schemas['Ticket']>
 export type TicketDetail = Required<Schemas['TicketDetail']>
 export type TimelineEntry = Schemas['TimelineEntry']
+export type GuestTicket = Schemas['GuestTicket']
 
 export type Role = Schemas['RoleEnum']
 export type InvitationRole = Schemas['InvitationRoleEnum']

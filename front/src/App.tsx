@@ -11,6 +11,7 @@ import { DashboardPage } from './pages/Dashboard'
 import { InvitationPage, NewOrganizationPage } from './pages/Join'
 import { MembersPage } from './pages/Members'
 import { NewTicketPage } from './pages/NewTicket'
+import { GuestTicketPage, PublicFormPage } from './pages/Public'
 import { TicketPage } from './pages/Ticket'
 import { TicketsPage } from './pages/Tickets'
 
@@ -57,6 +58,8 @@ export function App() {
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
           <Route path="reset-password/:uid/:token" element={<ResetPasswordPage />} />
           <Route path="invitations/:token" element={<InvitationPage />} />
+          <Route path="aide/:slug" element={<PublicFormPage />} />
+          <Route path="suivi/:token" element={<GuestTicketPage />} />
           <Route element={<RequireSession />}>
             <Route index element={<HomePage />} />
             <Route path="organizations/new" element={<NewOrganizationPage />} />

@@ -1,0 +1,12 @@
+.timeline { display: grid; gap: 16px; }
+.message { justify-self: start; max-width: 68ch; padding: 14px 18px; background: var(--panel); border-radius: 4px 16px 16px 16px; }
+.message p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.message header { display: flex; flex-wrap: wrap; gap: 0 10px; margin-bottom: 4px; font-size: 0.875rem; color: var(--muted); }
+.message header strong { font-weight: 600; color: var(--ink); }
+.internal { background: var(--internal); color: var(--internal-ink); }
+.internal header, .internal header strong { color: var(--internal-muted); }
+.event { padding-left: 18px; font-size: 0.9375rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.composer { display: grid; gap: 14px; margin-top: 28px; padding: 18px; background: var(--panel); border-radius: var(--panel-radius); }
+.composer.note { background: var(--internal); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: flex-end; }

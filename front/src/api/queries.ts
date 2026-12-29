@@ -6,7 +6,7 @@ import { api, API_URL, sendWithSession, unwrap } from './client'
 import { ApiError, readBody } from './errors'
 import { getTokens, setTokens } from './session'
 import type {
-  Dashboard, Invitation, InvitationRole, Membership, Organization, Priority, Role, Status, Ticket, TicketDetail, User,
+  Dashboard, GuestTicket, Invitation, InvitationRole, Membership, Organization, Priority, Role, Status, Ticket, TicketDetail, User,
 } from './types'
 
 const MAX = { page_size: 100 }
@@ -80,6 +80,15 @@ function useJoinOrganization<T>(mutationFn: (value: T) => Promise<unknown>) {
 
 export const useCreateOrganization = () =>
   useJoinOrganization((name: string) => unwrap(api.POST('/api/v1/organizations/', { body: { name } })))
+
+export function useUpdateOrganization(slug: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { public_form: boolean }) =>
+      unwrap(api.PATCH('/api/v1/organizations/{slug}/', { params: { path: { slug } }, body })),
+    onSettled: () => client.invalidateQueries({ queryKey: ['organizations'] }),
+  })
+}
 
 export const useAcceptInvitation = () =>
   useJoinOrganization((token: string) => unwrap(api.POST('/api/v1/invitations/accept/', { body: { token } })))
@@ -246,5 +255,49 @@ export function useTicketAction(slug: string, number: number) {
     },
     // Même après un refus : le ticket a pu être modifié par quelqu'un d'autre.
     onSettled: () => refreshTickets(client, slug),
+  })
+}
+
+// ─── Sans compte ─────────────────────────────────────────
+export const usePublicOrganization = (slug: string) =>
+  useQuery({
+    queryKey: ['public', slug],
+    queryFn: () => unwrap(api.GET('/api/v1/public/organizations/{slug}/', { params: { path: { slug } } })),
+  })
+
+export const useSendRequest = (slug: string) =>
+  useMutation({
+    mutationFn: (body: { name: string; email: string; subject: string; description: string }) =>
+      unwrap(api.POST('/api/v1/public/organizations/{slug}/tickets/', { params: { path: { slug } }, body })),
+  })
+
+const guestKey = (token: string) => ['guest', token]
+
+export const useGuestTicket = (token: string) =>
+  useQuery({
+    queryKey: guestKey(token),
+    queryFn: (): Promise<GuestTicket> =>
+      unwrap(api.GET('/api/v1/public/tickets/{token}/', { params: { path: { token } } })),
+  })
+
+/** Répond ou rouvre le ticket. L'API retourne le ticket à jour. */
+export function useGuestAction(token: string) {
+  const client = useQueryClient()
+  const params = { path: { token } }
+  return useMutation({
+    mutationFn: (action: { type: 'comment'; body: string } | { type: 'status'; status: Status }): Promise<GuestTicket> =>
+      action.type === 'comment'
+        ? unwrap(api.POST('/api/v1/public/tickets/{token}/comments/', { params, body: { body: action.body } }))
+        : unwrap(api.PATCH('/api/v1/public/tickets/{token}/status/', { params, body: { status: action.status } })),
+    onSuccess: (ticket) => client.setQueryData(guestKey(token), ticket),
+    onError: () => client.invalidateQueries({ queryKey: guestKey(token) }),
+  })
+}
+
+export function useClaimTicket(token: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => unwrap(api.POST('/api/v1/public/tickets/{token}/claim/', { params: { path: { token } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['organizations'] }),
   })
 }

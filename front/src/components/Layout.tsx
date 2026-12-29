@@ -32,6 +32,20 @@ export function CardPage({ title, children }: { title: string; children: ReactNo
   )
 }
 
+/** Page large ouverte sans compte : le suivi d'une demande. */
+export function PublicPage({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <header className={styles.bar}>
+        <div className={styles.inner}>
+          <span className={styles.brand}><img src="/favicon.svg" alt="" />TicketFlow</span>
+        </div>
+      </header>
+      <main className={styles.main}>{children}</main>
+    </>
+  )
+}
+
 interface OrganizationContext {
   organization: Organization
   user: User

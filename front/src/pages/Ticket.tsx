@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useMembers, useTicket, useTicketAction } from '../api/queries'
-import type { Priority, TicketDetail, TimelineEntry } from '../api/types'
+import type { Priority, TicketDetail } from '../api/types'
+import { Composer, ComposerActions, Conversation, Event, Message } from '../components/Conversation'
 import { useOrganization } from '../components/Layout'
 import { StatusLine } from '../components/Status'
 import { Button, Empty, ErrorNotice, Loading, SelectField } from '../components/ui'
 import { ApiError } from '../api/errors'
 import { PRIORITIES } from '../lib/filters'
-import { formatDateTime, fullName, PRIORITY_LABELS } from '../lib/labels'
-import { describeChange, namesByEmail } from '../lib/timeline'
+import { formatDateTime, fullName, PRIORITY_LABELS, requesterName } from '../lib/labels'
+import { authorName, describeChange, namesByEmail } from '../lib/timeline'
 import { allowedTargets, visitedStatuses } from '../lib/workflow'
 import styles from './Ticket.module.css'
 
@@ -38,7 +39,7 @@ export function TicketPage() {
         status={ticket.status}
         visited={visitedStatuses(ticket.status, ticket.timeline)}
         targets={allowedTargets(ticket.status, {
-          role: organization.role, isAuthor: ticket.created_by.id === user.id,
+          role: organization.role, isAuthor: ticket.created_by?.id === user.id,
         })}
         disabled={action.isPending}
         onChange={(status) => action.mutate({ type: 'status', status })}
@@ -47,7 +48,7 @@ export function TicketPage() {
         <div>
           {action.variables?.type !== 'comment' && <ErrorNotice error={action.error} />}
           <Timeline ticket={ticket} />
-          <Composer action={action} />
+          <Reply action={action} />
         </div>
         <Details ticket={ticket} action={action} />
       </div>
@@ -60,56 +61,31 @@ function Timeline({ ticket }: { ticket: TicketDetail }) {
   // La demande, affichée en premier, dit déjà qui a créé le ticket et quand.
   const entries = ticket.timeline.filter((entry) => !(entry.type === 'status' && !entry.old_value))
   return (
-    <ol className={styles.timeline} aria-label="Conversation">
-      <li className={styles.message}>
-        <MessageHeader name={fullName(ticket.created_by)} date={ticket.created_at} />
-        <p>{ticket.description}</p>
-      </li>
+    <Conversation>
+      <Message name={requesterName(ticket)} date={ticket.created_at} body={ticket.description} />
       {entries.map((entry) => entry.type === 'comment' ? (
-        <li key={entry.id} className={`${styles.message} ${entry.is_internal ? styles.internal : ''}`}>
-          <MessageHeader name={authorName(entry, names)} date={entry.created_at} internal={entry.is_internal} />
-          <p>{entry.body}</p>
-        </li>
+        <Message
+          key={entry.id} name={authorName(entry, names, ticket.guest_name) ?? 'TicketFlow'}
+          date={entry.created_at} body={entry.body} internal={entry.is_internal}
+        />
       ) : (
-        <li key={entry.id} className={styles.event} title={formatDateTime(entry.created_at)}>
-          {describeChange(entry, names)}
-        </li>
+        <Event key={entry.id} date={entry.created_at}>{describeChange(entry, names, ticket.guest_name)}</Event>
       ))}
-    </ol>
+    </Conversation>
   )
 }
 
-const authorName = (entry: TimelineEntry, names: Map<string, string>) =>
-  entry.author ? names.get(entry.author.email) ?? entry.author.email : 'TicketFlow'
-
-function MessageHeader({ name, date, internal }: { name: string; date: string; internal?: boolean }) {
-  return (
-    <header>
-      <strong>{name}</strong>
-      <time dateTime={date}>{formatDateTime(date)}</time>
-      {internal && <span>Note interne, invisible pour le client</span>}
-    </header>
-  )
-}
-
-function Composer({ action }: { action: Action }) {
+function Reply({ action }: { action: Action }) {
   const { isStaff } = useOrganization()
   const [body, setBody] = useState('')
   const [internal, setInternal] = useState(false)
-  const failed = action.variables?.type === 'comment' && action.error
-
   return (
-    <form
-      className={`${styles.composer} ${internal ? styles.note : ''}`}
-      onSubmit={(event) => {
-        event.preventDefault()
-        action.mutate({ type: 'comment', body, is_internal: internal }, { onSuccess: () => setBody('') })
-      }}
+    <Composer
+      label={internal ? 'Note pour l’équipe' : 'Votre réponse'} note={internal} value={body} onChange={setBody}
+      onSubmit={() => action.mutate({ type: 'comment', body, is_internal: internal }, { onSuccess: () => setBody((current) => (current === body ? '' : current)) })}
     >
-      <label htmlFor="reply">{internal ? 'Note pour l’équipe' : 'Votre réponse'}</label>
-      <textarea id="reply" value={body} required onChange={(event) => setBody(event.target.value)} />
-      {failed && <ErrorNotice error={failed} />}
-      <div className={styles.actions}>
+      {action.variables?.type === 'comment' && <ErrorNotice error={action.error} />}
+      <ComposerActions>
         {isStaff && (
           <label className={styles.check}>
             <input type="checkbox" checked={internal} onChange={(event) => setInternal(event.target.checked)} />
@@ -117,14 +93,14 @@ function Composer({ action }: { action: Action }) {
           </label>
         )}
         <Button type="submit" disabled={action.isPending}>{internal ? 'Ajouter la note' : 'Répondre'}</Button>
-      </div>
-    </form>
+      </ComposerActions>
+    </Composer>
   )
 }
 
 function Details({ ticket, action }: { ticket: TicketDetail; action: Action }) {
   const { organization, user, isStaff } = useOrganization()
-  const canEdit = organization.role === 'ADMIN' || [ticket.created_by.id, ticket.assigned_to?.id].includes(user.id)
+  const canEdit = organization.role === 'ADMIN' || [ticket.created_by?.id, ticket.assigned_to?.id].includes(user.id)
   return (
     <aside className={styles.side} aria-label="Informations">
       {isStaff && <Assignee ticket={ticket} action={action} />}
@@ -139,7 +115,8 @@ function Details({ ticket, action }: { ticket: TicketDetail; action: Action }) {
       <dl>
         {!canEdit && <Detail label="Priorité">{PRIORITY_LABELS[ticket.priority]}</Detail>}
         {!isStaff && <Detail label="Assigné à">{ticket.assigned_to ? fullName(ticket.assigned_to) : 'Personne pour l’instant'}</Detail>}
-        <Detail label="Demandé par">{fullName(ticket.created_by)}</Detail>
+        <Detail label="Demandé par">{requesterName(ticket)}</Detail>
+        {!ticket.created_by && <Detail label="Email, sans compte">{ticket.guest_email}</Detail>}
         <Detail label="Créé le">{formatDateTime(ticket.created_at)}</Detail>
         {ticket.resolved_at && <Detail label="Résolu le">{formatDateTime(ticket.resolved_at)}</Detail>}
       </dl>

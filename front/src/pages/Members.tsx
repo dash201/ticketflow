@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useCancelInvitation, useChangeRole, useInvitations, useInvite, useMembers, useRemoveMember } from '../api/queries'
+import { useCancelInvitation, useChangeRole, useInvitations, useInvite, useMembers, useRemoveMember, useUpdateOrganization } from '../api/queries'
 import type { InvitationRole, Role } from '../api/types'
 import { useOrganization } from '../components/Layout'
 import { Button, ConfirmButton, ErrorNotice, Field, Form, Loading, Notice, SelectField } from '../components/ui'
@@ -15,6 +15,7 @@ export function MembersPage() {
       <title>{`Membres, ${organization.name} | TicketFlow`}</title>
       <h1>Membres</h1>
       <Invite slug={organization.slug} />
+      <PublicForm />
       <Invitations slug={organization.slug} />
       <Members slug={organization.slug} />
     </div>
@@ -41,6 +42,42 @@ function Invite({ slug }: { slug: string }) {
         </SelectField>
         <Button type="submit" disabled={invite.isPending}>Envoyer l’invitation</Button>
       </Form>
+    </section>
+  )
+}
+
+function PublicForm() {
+  const { organization } = useOrganization()
+  const update = useUpdateOrganization(organization.slug)
+  const [copied, setCopied] = useState(false)
+  const link = `${window.location.origin}/aide/${organization.slug}`
+  const open = organization.public_form
+  return (
+    <section>
+      <h2>Formulaire public</h2>
+      <ErrorNotice error={update.error} />
+      {open ? (
+        <>
+          <p>Mettez ce lien sur votre site : vos clients vous écrivent sans compte ni invitation.</p>
+          <p className={styles.link}><a href={link} target="_blank" rel="noreferrer">{link}</a></p>
+        </>
+      ) : (
+        <p>Il est fermé : seules les personnes invitées peuvent créer un ticket. Les demandes déjà envoyées continuent.</p>
+      )}
+      <div className={styles.actions}>
+        {/* Le presse-papiers n'existe qu'en HTTPS et sur localhost. */}
+        {open && 'clipboard' in navigator && (
+          <Button variant="quiet" onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}>
+            {copied ? 'Lien copié' : 'Copier le lien'}
+          </Button>
+        )}
+        <Button
+          variant={open ? 'link' : 'quiet'} disabled={update.isPending}
+          onClick={() => update.mutate({ public_form: !open })}
+        >
+          {open ? 'Fermer le formulaire' : 'Ouvrir le formulaire'}
+        </Button>
+      </div>
     </section>
   )
 }
