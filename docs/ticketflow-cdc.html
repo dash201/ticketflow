@@ -157,7 +157,6 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
     <p>Cahier des Charges</p>
     <a href="ticketflow-uml.html">&rarr; Analyse UML</a>
     <a href="ticketflow-mcd.html">&rarr; MCD / MLD</a>
-    <a href="index.html">&larr; Retour au cours Django</a>
   </div>
   <nav>
     <div class="ns">Cahier des charges</div>
@@ -358,7 +357,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <tr><td>TKT-02</td><td>Lister les tickets</td><td>Pagination, filtrage par statut/priorité/assigné/date, tri par date/priorité, recherche textuelle (sujet + description).</td><td><span class="badge must">MUST</span></td></tr>
   <tr><td>TKT-03</td><td>Détail d'un ticket</td><td>Toutes les infos + commentaires + historique des changements.</td><td><span class="badge must">MUST</span></td></tr>
   <tr><td>TKT-04</td><td>Modifier un ticket</td><td>Changer priorité, sujet, description. Seuls l'admin, l'agent assigné, ou le client auteur peuvent modifier.</td><td><span class="badge must">MUST</span></td></tr>
-  <tr><td>TKT-05</td><td>Changer le statut</td><td>Transition contrôlée par la machine à états. Seuls les agents et admins peuvent changer le statut.</td><td><span class="badge must">MUST</span></td></tr>
+  <tr><td>TKT-05</td><td>Changer le statut</td><td>Transition contrôlée par la machine à états. Seuls les agents et admins peuvent changer le statut ; l'auteur du ticket peut le rouvrir.</td><td><span class="badge must">MUST</span></td></tr>
   <tr><td>TKT-06</td><td>Assigner un agent</td><td>Admin ou agent assigne un ticket à un autre agent de la même orga. Auto-assign optionnel (round-robin).</td><td><span class="badge must">MUST</span></td></tr>
   <tr><td>TKT-07</td><td>Tags / Labels</td><td>Tags personnalisés par orga (bug, feature, question...). Filtrable.</td><td><span class="badge could">COULD</span></td></tr>
   <tr><td>TKT-08</td><td>Export CSV</td><td>Export des tickets filtrés au format CSV pour analyse externe.</td><td><span class="badge should">SHOULD</span></td></tr>
@@ -454,7 +453,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <ul class="us-criteria">
     <li>Le ticket reçoit un numéro séquentiel (TF-001)</li>
     <li>Le statut initial est NEW</li>
-    <li>L'organisation est déduite du membership actif du client</li>
+    <li>L'organisation est lue dans l'URL, et le client doit en être membre</li>
     <li>Les agents de l'orga sont notifiés (si notifications activées)</li>
   </ul>
 </div>
@@ -608,7 +607,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <div class="card">
     <h4>🧪 Testabilité</h4>
     <p style="font-size:.82rem">
-      Couverture &gt; 80%. Tests d'isolation multi-tenant dédiés. Tests paramétrés pour les permissions (chaque combinaison rôle × action). CI qui bloque le merge si les tests échouent.
+      Couverture &gt; 80%. Tests d'isolation multi-tenant dédiés. Tests paramétrés pour les permissions (chaque combinaison rôle × action). CI lancée à chaque push sur main et à chaque pull request.
     </p>
   </div>
   <div class="card">
@@ -620,7 +619,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <div class="card">
     <h4>📦 Déployabilité</h4>
     <p style="font-size:.82rem">
-      Un <code>docker-compose up</code> lance tout l'environnement (web + db + redis). Variables d'environnement pour la configuration (pas de secrets dans le code). GitHub Actions pour CI/CD.
+      Un <code>docker compose up</code> lance tout l'environnement (web, worker et beat Celery, PostgreSQL, Redis). Variables d'environnement pour la configuration (pas de secrets dans le code). GitHub Actions pour CI/CD.
     </p>
   </div>
   <div class="card">
@@ -644,7 +643,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <tr><td>Docs API</td><td>drf-spectacular</td><td>OpenAPI 3.0, Swagger UI, Redoc intégré</td></tr>
   <tr><td>Filtrage</td><td>django-filter</td><td>Filtrage déclaratif, intégration DRF native</td></tr>
   <tr><td>DB</td><td>PostgreSQL 16</td><td>Performance, JSON, full-text search, contraintes avancées</td></tr>
-  <tr><td>Cache / Broker</td><td>Redis 7</td><td>Cache, sessions, broker Celery — un seul service pour 3 usages</td></tr>
+  <tr><td>Cache / Broker</td><td>Redis 7</td><td>Cache partagé (limitation des requêtes) et broker Celery — un seul service pour 2 usages</td></tr>
   <tr><td>Tâches async</td><td>Celery 5.x</td><td>Emails, auto-close tickets, tâches planifiées</td></tr>
   <tr><td>Containerisation</td><td>Docker + docker-compose</td><td>Environnement reproductible, déploiement simplifié</td></tr>
   <tr><td>CI</td><td>GitHub Actions</td><td>Lint (ruff) + tests (pytest) + check --deploy</td></tr>
@@ -862,6 +861,8 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <tr><td><span class="fb a">GET</span></td><td><code>/auth/me/</code></td><td>Profil de l'utilisateur connecté</td><td>✅</td></tr>
   <tr><td><span class="fb w">PATCH</span></td><td><code>/auth/me/</code></td><td>Modifier son profil</td><td>✅</td></tr>
   <tr><td><span class="fb g">POST</span></td><td><code>/auth/change-password/</code></td><td>Changer son mot de passe</td><td>✅</td></tr>
+  <tr><td><span class="fb g">POST</span></td><td><code>/auth/password-reset/</code></td><td>Demander un lien de réinitialisation du mot de passe</td><td>❌</td></tr>
+  <tr><td><span class="fb g">POST</span></td><td><code>/auth/password-reset/confirm/</code></td><td>Choisir un nouveau mot de passe avec le lien reçu</td><td>❌</td></tr>
 </table>
 
 <h3>17.2 — Organizations</h3>
@@ -872,6 +873,9 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <tr><td><span class="fb a">GET</span></td><td><code>/organizations/{slug}/</code></td><td>Détail d'une organisation</td><td>Member</td></tr>
   <tr><td><span class="fb w">PATCH</span></td><td><code>/organizations/{slug}/</code></td><td>Modifier les paramètres</td><td>Admin</td></tr>
   <tr><td><span class="fb g">POST</span></td><td><code>/organizations/{slug}/invite/</code></td><td>Inviter un membre</td><td>Admin</td></tr>
+  <tr><td><span class="fb a">GET</span></td><td><code>/organizations/{slug}/invitations/</code></td><td>Lister les invitations en attente</td><td>Admin</td></tr>
+  <tr><td><span class="fb d">DELETE</span></td><td><code>/organizations/{slug}/invitations/{id}/</code></td><td>Annuler une invitation</td><td>Admin</td></tr>
+  <tr><td><span class="fb g">POST</span></td><td><code>/invitations/accept/</code></td><td>Accepter une invitation avec le jeton reçu par email</td><td>Authentifié</td></tr>
   <tr><td><span class="fb a">GET</span></td><td><code>/organizations/{slug}/members/</code></td><td>Lister les membres</td><td>Agent</td></tr>
   <tr><td><span class="fb w">PATCH</span></td><td><code>/organizations/{slug}/members/{id}/</code></td><td>Changer le rôle</td><td>Admin</td></tr>
   <tr><td><span class="fb d">DELETE</span></td><td><code>/organizations/{slug}/members/{id}/</code></td><td>Retirer un membre</td><td>Admin</td></tr>
@@ -883,13 +887,15 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   <tr><th>Méthode</th><th>Endpoint</th><th>Description</th><th>Rôle min.</th></tr>
   <tr><td><span class="fb g">POST</span></td><td><code>/organizations/{slug}/tickets/</code></td><td>Créer un ticket</td><td>Member</td></tr>
   <tr><td><span class="fb a">GET</span></td><td><code>/organizations/{slug}/tickets/</code></td><td>Lister les tickets (filtrage, tri, recherche)</td><td>Member *</td></tr>
+  <tr><td><span class="fb a">GET</span></td><td><code>/organizations/{slug}/tickets/export/</code></td><td>Exporter les tickets filtrés au format CSV</td><td>Agent</td></tr>
   <tr><td><span class="fb a">GET</span></td><td><code>/organizations/{slug}/tickets/{number}/</code></td><td>Détail d'un ticket</td><td>Member *</td></tr>
-  <tr><td><span class="fb w">PATCH</span></td><td><code>/organizations/{slug}/tickets/{number}/</code></td><td>Modifier un ticket</td><td>Member *</td></tr>
-  <tr><td><span class="fb w">PATCH</span></td><td><code>/organizations/{slug}/tickets/{number}/status/</code></td><td>Changer le statut (workflow)</td><td>Agent</td></tr>
+  <tr><td><span class="fb w">PATCH</span></td><td><code>/organizations/{slug}/tickets/{number}/</code></td><td>Modifier un ticket</td><td>Auteur, agent assigné ou Admin</td></tr>
+  <tr><td><span class="fb w">PATCH</span></td><td><code>/organizations/{slug}/tickets/{number}/status/</code></td><td>Changer le statut (workflow)</td><td>Agent **</td></tr>
   <tr><td><span class="fb w">PATCH</span></td><td><code>/organizations/{slug}/tickets/{number}/assign/</code></td><td>Assigner un agent</td><td>Agent</td></tr>
   <tr><td><span class="fb d">DELETE</span></td><td><code>/organizations/{slug}/tickets/{number}/</code></td><td>Soft delete</td><td>Admin</td></tr>
 </table>
-<p style="font-size:.78rem;color:var(--muted)">* Les clients ne voient que leurs propres tickets. Les agents/admins voient tous les tickets de l'orga.</p>
+<p style="font-size:.78rem;color:var(--muted)">* Les clients ne voient que leurs propres tickets. Les agents/admins voient tous les tickets de l'orga.<br>** L'auteur du ticket peut aussi rouvrir son ticket résolu, ou le repasser en OPEN quand il est en attente.</p>
+<p style="font-size:.78rem;color:var(--muted)">Un exemple cURL de chaque opération se trouve dans <a href="exemples-curl.md" style="color:var(--accent)">exemples-curl.md</a>.</p>
 
 <h3>17.4 — Comments</h3>
 <table>
@@ -915,51 +921,61 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <div class="file-tree">
 <span class="dir">ticketflow/</span><br>
 ├── <span class="dir">config/</span><br>
-│   ├── <span class="hl">settings/</span><br>
-│   │   ├── <span class="file">base.py</span>          <span class="file"># settings communs</span><br>
-│   │   ├── <span class="file">development.py</span>   <span class="file"># DEBUG=True, sqlite ok</span><br>
-│   │   └── <span class="file">production.py</span>    <span class="file"># Gunicorn, Postgres, Redis</span><br>
-│   ├── <span class="file">urls.py</span>              <span class="file"># Router racine → /api/v1/</span><br>
-│   ├── <span class="file">celery.py</span>            <span class="file"># Config Celery</span><br>
-│   └── <span class="file">wsgi.py</span><br>
+│&nbsp;&nbsp; ├── <span class="dir">settings/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">base.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># settings communs</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">development.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># DEBUG=True, SQLite, sans Redis</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">docker.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># développement avec docker compose</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">test.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># réglages des tests</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="file">production.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># PostgreSQL, Redis, HTTPS</span><br>
+│&nbsp;&nbsp; ├── <span class="file">urls.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># toutes les routes /api/v1/</span><br>
+│&nbsp;&nbsp; ├── <span class="file">celery.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># application Celery</span><br>
+│&nbsp;&nbsp; ├── <span class="file">pagination.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># 20 éléments par page</span><br>
+│&nbsp;&nbsp; ├── <span class="dir">tests/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># documentation OpenAPI</span><br>
+│&nbsp;&nbsp; ├── <span class="file">asgi.py</span><br>
+│&nbsp;&nbsp; └── <span class="file">wsgi.py</span><br>
 ├── <span class="dir">apps/</span><br>
-│   ├── <span class="dir">accounts/</span><br>
-│   │   ├── <span class="file">models.py</span>        <span class="file"># CustomUser (email-based)</span><br>
-│   │   ├── <span class="file">serializers.py</span><br>
-│   │   ├── <span class="file">views.py</span><br>
-│   │   ├── <span class="file">urls.py</span><br>
-│   │   └── <span class="file">tests/</span><br>
-│   ├── <span class="dir">organizations/</span><br>
-│   │   ├── <span class="file">models.py</span>        <span class="file"># Organization, Membership</span><br>
-│   │   ├── <span class="file">services.py</span>      <span class="file"># OrgService (invite, manage)</span><br>
-│   │   ├── <span class="file">permissions.py</span>   <span class="file"># IsOrgAdmin, IsOrgMember</span><br>
-│   │   ├── <span class="file">serializers.py</span><br>
-│   │   ├── <span class="file">views.py</span><br>
-│   │   ├── <span class="file">urls.py</span><br>
-│   │   └── <span class="file">tests/</span><br>
-│   └── <span class="dir">tickets/</span><br>
-│       ├── <span class="file">models.py</span>        <span class="file"># Ticket, Comment, TicketHistory</span><br>
-│       ├── <span class="file">services.py</span>      <span class="file"># TicketService (create, transition, assign)</span><br>
-│       ├── <span class="file">state_machine.py</span> <span class="file"># TRANSITIONS dict + validate()</span><br>
-│       ├── <span class="file">permissions.py</span>   <span class="file"># IsTicketOwnerOrAgent</span><br>
-│       ├── <span class="file">filters.py</span>       <span class="file"># TicketFilter (django-filter)</span><br>
-│       ├── <span class="file">serializers.py</span><br>
-│       ├── <span class="file">views.py</span><br>
-│       ├── <span class="file">urls.py</span><br>
-│       ├── <span class="file">tasks.py</span>         <span class="file"># Celery: notifications, auto-close</span><br>
-│       └── <span class="file">tests/</span><br>
-│           ├── <span class="file">test_models.py</span><br>
-│           ├── <span class="file">test_services.py</span><br>
-│           ├── <span class="file">test_views.py</span><br>
-│           ├── <span class="file">test_permissions.py</span><br>
-│           └── <span class="file">test_isolation.py</span>  <span class="file"># Tests multi-tenant</span><br>
+│&nbsp;&nbsp; ├── <span class="dir">accounts/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">models.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># User (connexion par email)</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># inscription, mots de passe</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">emails.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># file d'attente des emails</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">tasks.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Celery : envoi des emails</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">serializers.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">views.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">urls.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="dir">tests/</span><br>
+│&nbsp;&nbsp; ├── <span class="dir">organizations/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">models.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Organization, Membership, Invitation</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># création, membres, invitations</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">permissions.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># IsOrgAdmin, IsOrgStaff</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">serializers.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">views.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dont OrganizationScopedMixin</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">urls.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="dir">tests/</span><br>
+│&nbsp;&nbsp; └── <span class="dir">tickets/</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">models.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Ticket, Comment, TicketHistory</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># création, statut, assignation, commentaires</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">state_machine.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># TRANSITIONS + validate()</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">notifications.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># qui prévenir, et quand</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">reports.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dashboard et export CSV</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">permissions.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># CanEditTicket</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">filters.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># TicketFilter (django-filter)</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">tasks.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Celery : fermeture après 7 jours</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">serializers.py</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">views.py</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">urls.py</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="dir">management/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># commande seed</span><br>
+│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; └── <span class="dir">tests/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dont test_isolation.py (multi-tenant)</span><br>
+├── <span class="dir">docs/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># cahier des charges, UML, MCD, exemples cURL</span><br>
 ├── <span class="file">manage.py</span><br>
 ├── <span class="file">Dockerfile</span><br>
-├── <span class="file">docker-compose.yml</span><br>
-├── <span class="file">requirements.txt</span><br>
+├── <span class="file">docker-compose.yml</span>&nbsp;&nbsp;<span class="file"># web, worker, beat, db, redis</span><br>
+├── <span class="file">requirements.txt</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dépendances de l'application</span><br>
+├── <span class="file">requirements-dev.txt</span>&nbsp;&nbsp;<span class="file"># + tests et linting</span><br>
 ├── <span class="file">pytest.ini</span><br>
+├── <span class="file">ruff.toml</span><br>
 ├── <span class="file">.env.example</span><br>
 ├── <span class="file">.github/workflows/ci.yml</span><br>
+├── <span class="file">LICENSE</span><br>
 └── <span class="file">README.md</span>
 </div>
 
@@ -996,14 +1012,17 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
   </div>
 </div>
 
-<p>Chaque vue qui manipule des données tenant-scoped récupère l'organisation depuis l'URL (<code>{slug}</code>) et la passe au service layer, qui l'injecte dans tous les QuerySets :</p>
+<p>Chaque vue liée à une organisation hérite de <code>OrganizationScopedMixin</code>. Il lit le <code>{slug}</code> dans l'URL et cherche l'organisation parmi celles de l'utilisateur : une organisation dont il n'est pas membre donne donc une erreur 404, comme si elle n'existait pas. Les requêtes partent ensuite de cette organisation :</p>
 
-<pre><code><span class="cm"># Dans chaque service</span>
-<span class="kw">def</span> <span class="fn">list_tickets</span>(*, organization: Organization, ...) -> QuerySet:
-    <span class="kw">return</span> Ticket.objects.filter(
-        organization=organization,
-        is_deleted=<span class="nu">False</span>
-    )</code></pre>
+<pre><code><span class="cm"># organizations/views.py et tickets/views.py, simplifiés</span>
+self.organization = get_object_or_404(
+    Organization.objects.<span class="fn">for_user</span>(request.user), slug=kwargs[<span class="st">'slug'</span>]
+)
+
+<span class="kw">def</span> <span class="fn">get_queryset</span>(self):
+    <span class="kw">return</span> Ticket.objects.<span class="fn">filter</span>(
+        organization=self.organization
+    ).<span class="fn">visible_to</span>(self.request.user, self.organization.role)</code></pre>
 
 </section>
 

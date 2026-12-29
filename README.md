@@ -213,7 +213,7 @@ La conception complète du projet est documentée dans 3 fichiers :
 | Document | Contenu |
 |----------|---------|
 | [Cahier des Charges](./docs/ticketflow-cdc.html) | Contexte, objectifs, user stories, MoSCoW, workflow, stack, chronogramme (Gantt) |
-| [Analyse UML](./docs/ticketflow-uml.html) | Cas d'utilisation, classes, séquences (9 diagrammes), activités (9 diagrammes) |
+| [Analyse UML](./docs/ticketflow-uml.html) | Cas d'utilisation, classes, séquences (10 diagrammes), activités (9 diagrammes) |
 | [MCD / MLD](./docs/ticketflow-mcd.html) | Modèle conceptuel, modèle logique, dictionnaire de données, contraintes d'intégrité |
 
 
