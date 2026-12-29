@@ -2,8 +2,6 @@ import csv
 import io
 from datetime import timedelta
 
-from apps.tickets.models import Ticket
-
 from .base import TicketAPITestCase, detail_url
 
 

@@ -3,7 +3,8 @@
 import os
 import sys
 
-# Note : Mettre les settings par défaut sur "development" (et pas "production") pour lancer le projet en local.
+# Note : Mettre les settings par défaut sur "development" (et pas "production")
+# pour lancer le projet en local.
 # Utiliser 'config.settings.production' une fois en prod
 
 def main():

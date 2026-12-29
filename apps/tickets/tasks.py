@@ -1,3 +1,4 @@
+from contextlib import suppress
 from datetime import timedelta
 
 from celery import shared_task
@@ -17,7 +18,5 @@ def close_resolved_tickets() -> None:
         status=Ticket.Status.RESOLVED, resolved_at__lte=timezone.now() - AUTO_CLOSE_AFTER
     )
     for ticket in tickets:
-        try:
+        with suppress(InvalidTransition):  # rouvert ou fermé par quelqu'un entre-temps
             services.change_status(ticket=ticket, new_status=Ticket.Status.CLOSED, changed_by=None)
-        except InvalidTransition:
-            pass  # rouvert ou fermé par quelqu'un entre-temps
