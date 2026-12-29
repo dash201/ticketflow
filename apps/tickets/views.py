@@ -1,6 +1,7 @@
 from django.db.models import Case, IntegerField, Value, When
+from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import filters, generics, permissions, status
+from rest_framework import filters, generics, mixins, permissions
 from rest_framework.response import Response
 
 from apps.organizations.permissions import IsOrgAdmin, IsOrgStaff
@@ -8,9 +9,17 @@ from apps.organizations.views import OrganizationScopedMixin
 
 from . import services
 from .filters import TicketFilter
-from .models import Ticket
+from .models import Comment, Ticket
 from .permissions import CanEditTicket
-from .serializers import AssignSerializer, ChangeStatusSerializer, TicketSerializer
+from .serializers import (
+    AssignSerializer,
+    ChangeStatusSerializer,
+    CommentSerializer,
+    TicketDetailSerializer,
+    TicketSerializer,
+    TimelineEntrySerializer,
+    UpdateCommentSerializer,
+)
 
 
 class TicketScopedMixin(OrganizationScopedMixin):
@@ -51,8 +60,10 @@ class TicketListCreateView(TicketScopedMixin, generics.ListCreateAPIView):
 class TicketDetailView(TicketScopedMixin, generics.RetrieveUpdateDestroyAPIView):
     """Affiche, modifie ou supprime un ticket."""
 
-    serializer_class = TicketSerializer
     http_method_names = ('get', 'patch', 'delete', 'head', 'options')
+
+    def get_serializer_class(self):
+        return TicketDetailSerializer if self.request.method == 'GET' else TicketSerializer
 
     def get_permissions(self):
         extra = {'PATCH': [CanEditTicket()], 'DELETE': [IsOrgAdmin()]}
@@ -79,7 +90,7 @@ class TicketStatusView(TicketScopedMixin, generics.GenericAPIView):
         ticket = services.change_status(
             ticket=ticket, new_status=serializer.validated_data['status'], changed_by=request.user
         )
-        return Response(TicketSerializer(ticket).data, status=status.HTTP_200_OK)
+        return Response(TicketSerializer(ticket).data)
 
 
 class TicketAssignView(TicketScopedMixin, generics.GenericAPIView):
@@ -96,3 +107,63 @@ class TicketAssignView(TicketScopedMixin, generics.GenericAPIView):
             ticket=ticket, agent_id=serializer.validated_data['agent_id'], changed_by=request.user
         )
         return Response(TicketSerializer(ticket).data)
+
+
+class TicketTimelineView(TicketScopedMixin, generics.GenericAPIView):
+    """Retourne les commentaires et les changements du ticket, du plus ancien au plus récent."""
+
+    serializer_class = TimelineEntrySerializer
+
+    def get(self, request, *args, **kwargs):
+        entries = services.get_timeline(ticket=self.get_object(), role=self.organization.role)
+        return Response(self.get_serializer(entries, many=True).data)
+
+
+class CommentScopedMixin(OrganizationScopedMixin):
+    """Charge dans `self.ticket` un ticket visible, et limite la vue à ses commentaires visibles."""
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        self.ticket = get_object_or_404(
+            self.organization.tickets.visible_to(request.user, self.organization.role),
+            number=kwargs['number'],
+        )
+
+    def get_queryset(self):
+        return (
+            Comment.objects.filter(ticket=self.ticket)
+            .visible_to(self.organization.role)
+            .select_related('author', 'ticket__organization')
+            .order_by('created_at', 'pk')
+        )
+
+
+class CommentListCreateView(CommentScopedMixin, generics.ListCreateAPIView):
+    """Liste les commentaires du ticket, ou en ajoute un."""
+
+    serializer_class = CommentSerializer
+    filter_backends = ()
+
+    def perform_create(self, serializer):
+        serializer.instance = services.add_comment(
+            ticket=self.ticket, author=self.request.user, **serializer.validated_data
+        )
+
+
+class CommentDetailView(CommentScopedMixin, mixins.UpdateModelMixin, generics.DestroyAPIView):
+    """Modifie ou supprime un commentaire."""
+
+    serializer_class = UpdateCommentSerializer
+
+    def patch(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)
+
+    def perform_update(self, serializer):
+        services.update_comment(
+            comment=serializer.instance,
+            body=serializer.validated_data.get('body', serializer.instance.body),
+            changed_by=self.request.user,
+        )
+
+    def perform_destroy(self, instance):
+        services.delete_comment(comment=instance, deleted_by=self.request.user)

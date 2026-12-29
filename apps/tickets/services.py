@@ -1,15 +1,18 @@
+from datetime import timedelta
+
 from django.db import transaction
 from django.db.models import F, Max, Q
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.accounts.models import User
 from apps.organizations.models import Membership, Organization
 
 from . import state_machine
-from .models import Ticket, TicketHistory
+from .models import Comment, Ticket, TicketHistory
 
 STAFF_ROLES = (Membership.Role.AGENT, Membership.Role.ADMIN)
+COMMENT_EDIT_WINDOW = timedelta(minutes=15)
 
 
 @transaction.atomic
@@ -111,6 +114,44 @@ def release_tickets(*, organization: Organization, agent: User, changed_by: User
     """Désassigne les tickets en cours d'une personne qui ne peut plus les traiter."""
     for ticket in organization.tickets.filter(assigned_to=agent).exclude(status=Ticket.Status.CLOSED):
         _assign(ticket, None, changed_by=changed_by)
+
+
+@transaction.atomic
+def add_comment(*, ticket: Ticket, author: User, body: str, is_internal: bool = False) -> Comment:
+    if is_internal and author.get_role(ticket.organization) not in STAFF_ROLES:
+        raise PermissionDenied('Seuls les agents et les admins peuvent écrire un commentaire interne.')
+    comment = Comment.objects.create(ticket=ticket, author=author, body=body, is_internal=is_internal)
+    ticket = _lock(ticket)
+    is_answer = ticket.created_by_id == author.pk and not is_internal
+    if is_answer and ticket.status == Ticket.Status.PENDING:
+        change_status(ticket=ticket, new_status=Ticket.Status.OPEN, changed_by=author)
+    return comment
+
+
+def update_comment(*, comment: Comment, body: str, changed_by: User) -> Comment:
+    if comment.author_id != changed_by.pk:
+        raise PermissionDenied("Seul l'auteur peut modifier son commentaire.")
+    if timezone.now() - comment.created_at > COMMENT_EDIT_WINDOW:
+        raise PermissionDenied('Un commentaire ne peut plus être modifié après 15 minutes.')
+    comment.body = body
+    comment.save(update_fields=['body', 'updated_at'])
+    return comment
+
+
+def delete_comment(*, comment: Comment, deleted_by: User) -> None:
+    """Suppression logique, par l'auteur ou un admin."""
+    is_author = comment.author_id == deleted_by.pk
+    if not is_author and deleted_by.get_role(comment.ticket.organization) != Membership.Role.ADMIN:
+        raise PermissionDenied("Seuls l'auteur ou un admin peuvent supprimer ce commentaire.")
+    comment.is_deleted = True
+    comment.save(update_fields=['is_deleted', 'updated_at'])
+
+
+def get_timeline(*, ticket: Ticket, role: str) -> list[Comment | TicketHistory]:
+    """Commentaires visibles pour ce rôle et changements du ticket, du plus ancien au plus récent."""
+    changes = ticket.history.select_related('changed_by')
+    comments = ticket.comments.visible_to(role).select_related('author')
+    return sorted([*changes, *comments], key=lambda entry: entry.created_at)
 
 
 def _lock(ticket: Ticket) -> Ticket:

@@ -2,7 +2,8 @@ from rest_framework import serializers
 
 from apps.accounts.serializers import UserSerializer
 
-from .models import Ticket
+from . import services
+from .models import Comment, Ticket, TicketHistory
 
 
 class TicketSerializer(serializers.ModelSerializer):
@@ -18,6 +19,48 @@ class TicketSerializer(serializers.ModelSerializer):
         )
         # Le statut et l'assignation ont leurs propres endpoints.
         read_only_fields = ('number', 'status', 'resolved_at')
+
+
+class CommentSerializer(serializers.ModelSerializer):
+    author = UserSerializer(read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = ('id', 'author', 'body', 'is_internal', 'created_at', 'updated_at')
+
+
+class UpdateCommentSerializer(CommentSerializer):
+    class Meta(CommentSerializer.Meta):
+        read_only_fields = ('is_internal',)
+
+
+class HistorySerializer(serializers.ModelSerializer):
+    author = UserSerializer(source='changed_by', read_only=True, allow_null=True)
+
+    class Meta:
+        model = TicketHistory
+        fields = ('id', 'author', 'old_value', 'new_value', 'created_at')
+
+
+class TimelineEntrySerializer(serializers.BaseSerializer):
+    """Une entrée de l'historique. `type` vaut comment, status, priority ou assigned_to."""
+
+    def to_representation(self, instance):
+        if isinstance(instance, Comment):
+            return {'type': 'comment', **CommentSerializer(instance).data}
+        return {'type': instance.field, **HistorySerializer(instance).data}
+
+
+class TicketDetailSerializer(TicketSerializer):
+    timeline = serializers.SerializerMethodField()
+
+    class Meta(TicketSerializer.Meta):
+        fields = (*TicketSerializer.Meta.fields, 'timeline')
+
+    def get_timeline(self, ticket):
+        role = self.context['view'].organization.role
+        entries = services.get_timeline(ticket=ticket, role=role)
+        return TimelineEntrySerializer(entries, many=True).data
 
 
 class ChangeStatusSerializer(serializers.Serializer):

@@ -10,6 +10,8 @@ class TicketIsolationTests(TicketAPITestCase):
         self.other = self.create_ticket(
             organization=self.globex, created_by=self.stranger, subject='Secret Globex'
         )
+        comment = self.ticket.comments.create(author=self.customer, body='Bonjour')
+        self.comment_url = self.url(self.ticket, f'comments/{comment.pk}/')
 
     def requests(self):
         detail = self.url(self.ticket)
@@ -17,6 +19,8 @@ class TicketIsolationTests(TicketAPITestCase):
             ('get', self.url()), ('post', self.url()),
             ('get', detail), ('patch', detail), ('delete', detail),
             ('patch', detail + 'status/'), ('patch', detail + 'assign/'),
+            ('get', detail + 'comments/'), ('post', detail + 'comments/'), ('get', detail + 'history/'),
+            ('patch', self.comment_url), ('delete', self.comment_url),
         )
 
     def test_other_organizations_get_a_404_everywhere(self):

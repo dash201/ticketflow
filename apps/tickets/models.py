@@ -94,6 +94,12 @@ class Ticket(models.Model):
         return f'TF-{self.number:03d}'
 
 
+class CommentQuerySet(models.QuerySet):
+    def visible_to(self, role):
+        """Un client ne voit pas les commentaires internes."""
+        return self.filter(is_internal=False) if role == Membership.Role.CLIENT else self
+
+
 class Comment(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     ticket = models.ForeignKey(Ticket, on_delete=models.PROTECT, related_name='comments')
@@ -109,7 +115,7 @@ class Comment(models.Model):
     updated_at = models.DateTimeField('modifié le', auto_now=True)
     is_deleted = models.BooleanField('supprimé', default=False)
 
-    objects = ActiveManager()
+    objects = ActiveManager.from_queryset(CommentQuerySet)()
     all_objects = models.Manager()
 
     class Meta:
