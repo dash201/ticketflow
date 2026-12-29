@@ -1,9 +1,9 @@
 # Environnement de développement. Les mots de passe ci-dessous ne servent qu'en local.
 x-app: &app
-  build: .
+  build: ./back
   image: ticketflow
   volumes:
-    - .:/app
+    - ./back:/app
   environment: &app-env
     DJANGO_SETTINGS_MODULE: config.settings.docker
     SECRET_KEY: cle-de-developpement-a-ne-jamais-utiliser-en-production

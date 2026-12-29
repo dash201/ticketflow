@@ -660,7 +660,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <div class="grid2">
   <div class="card">
     <h4>API-first</h4>
-    <p style="font-size:.82rem">Aucune vue HTML/template Django. Tout passe par l'API REST. Le frontend est hors périmètre.</p>
+    <p style="font-size:.82rem">Aucune vue HTML/template Django. Tout passe par l'API REST. Le frontend est hors périmètre de ce document : c'est une application séparée, dans <code>front/</code>.</p>
   </div>
   <div class="card">
     <h4>Pas de données réelles</h4>
@@ -679,7 +679,7 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <h3>9.2 — Livrables</h3>
 <table>
   <tr><th>Livrable</th><th>Description</th></tr>
-  <tr><td>Code source</td><td>Répertoire <code>ticketflow/</code> avec manage.py, apps, config, tests, Dockerfile, docker-compose.yml</td></tr>
+  <tr><td>Code source</td><td>Répertoire <code>back/</code> avec manage.py, apps, config, tests, Dockerfile ; <code>docker-compose.yml</code> à la racine</td></tr>
   <tr><td>README.md</td><td>Installation, lancement, architecture, endpoints principaux, exemples cURL</td></tr>
   <tr><td>Documentation API</td><td>Swagger UI accessible sur <code>/api/docs/</code>, Redoc sur <code>/api/redoc/</code></td></tr>
   <tr><td>Tests</td><td>Suite pytest avec couverture &gt; 80%, incluant tests d'isolation multi-tenant</td></tr>
@@ -920,60 +920,62 @@ pre code{background:none;color:inherit;padding:0;font-size:1em}
 <h3>18.1 — Structure des fichiers</h3>
 <div class="file-tree">
 <span class="dir">ticketflow/</span><br>
-├── <span class="dir">config/</span><br>
-│&nbsp;&nbsp; ├── <span class="dir">settings/</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">base.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># settings communs</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">development.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># DEBUG=True, SQLite, sans Redis</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">docker.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># développement avec docker compose</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">test.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># réglages des tests</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="file">production.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># PostgreSQL, Redis, HTTPS</span><br>
-│&nbsp;&nbsp; ├── <span class="file">urls.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># toutes les routes /api/v1/</span><br>
-│&nbsp;&nbsp; ├── <span class="file">celery.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># application Celery</span><br>
-│&nbsp;&nbsp; ├── <span class="file">pagination.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># 20 éléments par page</span><br>
-│&nbsp;&nbsp; ├── <span class="dir">tests/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># documentation OpenAPI</span><br>
-│&nbsp;&nbsp; ├── <span class="file">asgi.py</span><br>
-│&nbsp;&nbsp; └── <span class="file">wsgi.py</span><br>
-├── <span class="dir">apps/</span><br>
-│&nbsp;&nbsp; ├── <span class="dir">accounts/</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">models.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># User (connexion par email)</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># inscription, mots de passe</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">emails.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># file d'attente des emails</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">tasks.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Celery : envoi des emails</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">serializers.py</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">views.py</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">urls.py</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="dir">tests/</span><br>
-│&nbsp;&nbsp; ├── <span class="dir">organizations/</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">models.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Organization, Membership, Invitation</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># création, membres, invitations</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">permissions.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># IsOrgAdmin, IsOrgStaff</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">serializers.py</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">views.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dont OrganizationScopedMixin</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">urls.py</span><br>
-│&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="dir">tests/</span><br>
-│&nbsp;&nbsp; └── <span class="dir">tickets/</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">models.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Ticket, Comment, TicketHistory</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># création, statut, assignation, commentaires</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">state_machine.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># TRANSITIONS + validate()</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">notifications.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># qui prévenir, et quand</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">reports.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dashboard et export CSV</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">permissions.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># CanEditTicket</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">filters.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># TicketFilter (django-filter)</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">tasks.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Celery : fermeture après 7 jours</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">serializers.py</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">views.py</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">urls.py</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="dir">management/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># commande seed</span><br>
-│&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; └── <span class="dir">tests/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dont test_isolation.py (multi-tenant)</span><br>
+├── <span class="dir">back/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># API Django</span><br>
+│&nbsp;&nbsp; ├── <span class="dir">config/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="dir">settings/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">base.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># settings communs</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">development.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># DEBUG=True, SQLite, sans Redis</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">docker.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># développement avec docker compose</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">test.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># réglages des tests</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="file">production.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># PostgreSQL, Redis, HTTPS</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">urls.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># toutes les routes /api/v1/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">celery.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># application Celery</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">pagination.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># 20 éléments par page</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="dir">tests/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># documentation OpenAPI</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">asgi.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="file">wsgi.py</span><br>
+│&nbsp;&nbsp; ├── <span class="dir">apps/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="dir">accounts/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">models.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># User (connexion par email)</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># inscription, mots de passe</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">emails.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># file d'attente des emails</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">tasks.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Celery : envoi des emails</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">serializers.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">views.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">urls.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="dir">tests/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="dir">organizations/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">models.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Organization, Membership, Invitation</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># création, membres, invitations</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">permissions.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># IsOrgAdmin, IsOrgStaff</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">serializers.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">views.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dont OrganizationScopedMixin</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; ├── <span class="file">urls.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="dir">tests/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── <span class="dir">tickets/</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">models.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Ticket, Comment, TicketHistory</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">services.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># création, statut, assignation, commentaires</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">state_machine.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># TRANSITIONS + validate()</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">notifications.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># qui prévenir, et quand</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">reports.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dashboard et export CSV</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">permissions.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># CanEditTicket</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">filters.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># TicketFilter (django-filter)</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">tasks.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># Celery : fermeture après 7 jours</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">serializers.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">views.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="file">urls.py</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; ├── <span class="dir">management/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># commande seed</span><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; └── <span class="dir">tests/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dont test_isolation.py (multi-tenant)</span><br>
+│&nbsp;&nbsp; ├── <span class="file">manage.py</span><br>
+│&nbsp;&nbsp; ├── <span class="file">Dockerfile</span><br>
+│&nbsp;&nbsp; ├── <span class="file">requirements.txt</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dépendances de l'application</span><br>
+│&nbsp;&nbsp; ├── <span class="file">requirements-dev.txt</span>&nbsp;&nbsp;<span class="file"># + tests et linting</span><br>
+│&nbsp;&nbsp; ├── <span class="file">pytest.ini</span><br>
+│&nbsp;&nbsp; ├── <span class="file">ruff.toml</span><br>
+│&nbsp;&nbsp; └── <span class="file">.env.example</span><br>
+├── <span class="dir">front/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># interface web (à venir)</span><br>
 ├── <span class="dir">docs/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># cahier des charges, UML, MCD, exemples cURL</span><br>
-├── <span class="file">manage.py</span><br>
-├── <span class="file">Dockerfile</span><br>
 ├── <span class="file">docker-compose.yml</span>&nbsp;&nbsp;<span class="file"># web, worker, beat, db, redis</span><br>
-├── <span class="file">requirements.txt</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file"># dépendances de l'application</span><br>
-├── <span class="file">requirements-dev.txt</span>&nbsp;&nbsp;<span class="file"># + tests et linting</span><br>
-├── <span class="file">pytest.ini</span><br>
-├── <span class="file">ruff.toml</span><br>
-├── <span class="file">.env.example</span><br>
 ├── <span class="file">.github/workflows/ci.yml</span><br>
 ├── <span class="file">LICENSE</span><br>
 └── <span class="file">README.md</span>

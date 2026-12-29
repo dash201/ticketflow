@@ -15,8 +15,8 @@ venv/
 env/
 db.sqlite3
 db.sqlite3-journal
-/staticfiles/
-/media/
+/back/staticfiles/
+/back/media/
 *.log
 
 # ===== Base de données / sauvegardes =====

@@ -1,6 +1,6 @@
 # Exemples cURL
 
-Un exemple pour chaque opération de l'API. Les commandes sont écrites pour bash (sous Windows : Git Bash) et utilisent les données de démo de `python manage.py seed`. Sous Windows, évitez les accents dans `-d` : cURL ne les envoie pas toujours en UTF-8.
+Un exemple pour chaque opération de l'API. Les commandes sont écrites pour bash (sous Windows : Git Bash) et utilisent les données de démo de `python manage.py seed` (à lancer depuis `back/`). Sous Windows, évitez les accents dans `-d` : cURL ne les envoie pas toujours en UTF-8.
 
 ```bash
 API=http://localhost:8000/api/v1

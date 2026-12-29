@@ -49,27 +49,30 @@ L'isolation multi-tenant utilise la stratégie **Shared Database, Shared Schema*
 
 ```
 ticketflow/
-├── config/
-│   ├── settings/
-│   │   ├── base.py
-│   │   ├── development.py # SQLite, emails dans la console, sans Redis
-│   │   ├── docker.py      # développement avec docker compose
-│   │   ├── test.py
-│   │   └── production.py
-│   ├── urls.py
-│   ├── celery.py
-│   └── wsgi.py
-├── apps/
-│   ├── accounts/          # User (connexion par email), JWT, mot de passe oublié
-│   ├── organizations/     # Organization, Membership, invitations
-│   └── tickets/           # Tickets, commentaires, historique, notifications, dashboard
-├── manage.py
-├── Dockerfile
+├── back/                      # API Django
+│   ├── config/
+│   │   ├── settings/
+│   │   │   ├── base.py
+│   │   │   ├── development.py # SQLite, emails dans la console, sans Redis
+│   │   │   ├── docker.py      # développement avec docker compose
+│   │   │   ├── test.py
+│   │   │   └── production.py
+│   │   ├── urls.py
+│   │   ├── celery.py
+│   │   └── wsgi.py
+│   ├── apps/
+│   │   ├── accounts/          # User (connexion par email), JWT, mot de passe oublié
+│   │   ├── organizations/     # Organization, Membership, invitations
+│   │   └── tickets/           # Tickets, commentaires, historique, notifications, dashboard
+│   ├── manage.py
+│   ├── Dockerfile
+│   ├── requirements.txt       # dépendances de l'application
+│   ├── requirements-dev.txt   # + tests et linting
+│   ├── pytest.ini
+│   └── .env.example
+├── front/                     # interface web (à venir)
+├── docs/                      # cahier des charges, UML, MCD, exemples cURL
 ├── docker-compose.yml
-├── requirements.txt       # dépendances de l'application
-├── requirements-dev.txt   # + tests et linting
-├── pytest.ini
-├── .env.example
 └── .github/workflows/ci.yml
 ```
 
@@ -126,6 +129,7 @@ docker compose exec web python manage.py seed
 Python 3.12+ suffit : la base est un fichier SQLite et les emails s'affichent dans la console.
 
 ```bash
+cd back
 python -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate
 pip install -r requirements-dev.txt
@@ -141,13 +145,15 @@ La commande `manage.py seed` crée 2 organisations (`acme` et `globex`) avec un 
 
 ### Tests
 
+Depuis le dossier `back/` :
+
 ```bash
 pytest          # SQLite
 pytest --cov    # avec la couverture
 ruff check .
 ```
 
-Pour lancer les tests sur PostgreSQL avec Docker :
+Pour lancer les tests sur PostgreSQL avec Docker, depuis la racine :
 
 ```bash
 docker compose run --rm --user root -e TEST_DATABASE=postgresql -e DJANGO_SETTINGS_MODULE=config.settings.test web sh -c "pip install -r requirements-dev.txt && pytest"
@@ -196,7 +202,7 @@ Toutes les opérations ont leur exemple dans [docs/exemples-curl.md](./docs/exem
 
 1. Créer une branche à partir de `main`.
 2. Écrire un test qui échoue, puis le code qui le fait passer. La logique métier va dans `services.py`, pas dans les vues.
-3. Vérifier avant de committer :
+3. Vérifier avant de committer, depuis `back/` :
 
 ```bash
 ruff check .
