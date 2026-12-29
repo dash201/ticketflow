@@ -20,6 +20,11 @@ export default defineConfig({
   },
   webServer: [
     { command: 'node e2e/backend.mjs', url: `${API}/api/schema/`, env: { FRONTEND_URL: FRONT }, timeout: 60_000 },
-    { command: 'npx vite --port 5174', url: FRONT, env: { VITE_API_URL: API } },
+    {
+      // La version compilée : Vite refuse un second serveur de développement pour le même projet.
+      command: 'npx vite build --outDir node_modules/.e2e-dist && npx vite preview --outDir node_modules/.e2e-dist --port 5174 --strictPort',
+      url: FRONT,
+      env: { VITE_API_URL: API },
+    },
   ],
 })
