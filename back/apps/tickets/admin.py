@@ -21,7 +21,7 @@ class CommentInline(ReadOnlyInline):
 
 class TicketHistoryInline(ReadOnlyInline):
     model = TicketHistory
-    fields = ('created_at', 'changed_by', 'field', 'old_value', 'new_value')
+    fields = ('created_at', 'changed_by', 'by_guest', 'field', 'old_value', 'new_value')
 
 
 @admin.register(Ticket)
@@ -31,7 +31,7 @@ class TicketAdmin(admin.ModelAdmin):
     list_display = ('reference', 'organization', 'subject', 'status', 'priority', 'assigned_to')
     list_select_related = ('organization', 'assigned_to')
     list_filter = ('status', 'priority')
-    search_fields = ('subject', 'organization__name', 'created_by__email')
+    search_fields = ('subject', 'organization__name', 'created_by__email', 'guest_email')
     inlines = (CommentInline, TicketHistoryInline)
 
     def has_add_permission(self, request):

@@ -6,7 +6,7 @@ from apps.accounts.serializers import UserSerializer
 from .models import Invitation, Membership, Organization
 
 # Réglages que l'admin d'une organisation peut choisir.
-SETTINGS_FIELDS = ('auto_assign', 'logo_url', 'timezone', 'language')
+SETTINGS_FIELDS = ('auto_assign', 'public_form', 'logo_url', 'timezone', 'language')
 
 
 class OrganizationSerializer(serializers.ModelSerializer):

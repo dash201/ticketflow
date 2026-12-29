@@ -54,6 +54,11 @@ class Organization(models.Model):
     # Change seulement depuis l'admin Django : une organisation ne choisit pas son plan elle-même.
     plan = models.CharField(max_length=10, choices=Plan, default=Plan.FREE)
     auto_assign = models.BooleanField('assignation automatique', default=False)
+    public_form = models.BooleanField(
+        'formulaire public',
+        default=True,
+        help_text='Permet à un client de créer un ticket sans compte ni invitation.',
+    )
     logo_url = models.URLField('logo', max_length=500, blank=True, validators=[validate_https])
     timezone = models.CharField(
         'fuseau horaire',

@@ -60,7 +60,7 @@ def write_csv(organization: Organization, tickets: Iterable[Ticket], file: TextI
             ticket.subject,
             ticket.get_status_display(),
             ticket.get_priority_display(),
-            ticket.created_by.email,
+            ticket.requester_email,
             ticket.assigned_to.email if ticket.assigned_to else '',
             _format_date(ticket.created_at, timezone),
             _format_date(ticket.resolved_at, timezone),

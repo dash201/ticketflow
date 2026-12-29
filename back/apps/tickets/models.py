@@ -42,12 +42,17 @@ class Ticket(models.Model):
     description = models.TextField()
     status = models.CharField('statut', max_length=10, choices=Status, default=Status.NEW)
     priority = models.CharField('priorité', max_length=10, choices=Priority, default=Priority.MEDIUM)
+    # Vide quand le ticket vient du formulaire public : guest_name et guest_email le remplacent.
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name='created_tickets',
         verbose_name='créé par',
     )
+    guest_name = models.CharField('nom du client sans compte', max_length=150, blank=True)
+    guest_email = models.EmailField('email du client sans compte', blank=True)
     assigned_to = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -78,6 +83,13 @@ class Ticket(models.Model):
                 condition=models.Q(priority__in=('LOW', 'MEDIUM', 'HIGH', 'URGENT')),
                 name='ticket_priority_valid',
             ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(created_by__isnull=False, guest_email='')
+                    | (models.Q(created_by__isnull=True) & ~models.Q(guest_email=''))
+                ),
+                name='ticket_account_or_guest',
+            ),
         ]
         # Toutes les requêtes filtrent d'abord par organisation.
         indexes = [
@@ -90,8 +102,12 @@ class Ticket(models.Model):
         return f'{self.reference} – {self.subject}'
 
     @property
-    def reference(self):
+    def reference(self) -> str:
         return f'TF-{self.number:03d}'
+
+    @property
+    def requester_email(self):
+        return self.created_by.email if self.created_by else self.guest_email
 
 
 class CommentQuerySet(models.QuerySet):
@@ -103,9 +119,12 @@ class CommentQuerySet(models.QuerySet):
 class Comment(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     ticket = models.ForeignKey(Ticket, on_delete=models.PROTECT, related_name='comments')
+    # Vide quand le client répond sans compte, par le lien de suivi du ticket.
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name='comments',
         verbose_name='auteur',
     )
@@ -123,7 +142,15 @@ class Comment(models.Model):
         indexes = [models.Index(fields=('ticket', 'created_at'), name='comment_ticket_created_idx')]
 
     def __str__(self):
-        return f'{self.author} sur {self.ticket}'
+        return f'{self.author_email} sur {self.ticket}'
+
+    @property
+    def by_guest(self):
+        return self.author_id is None
+
+    @property
+    def author_email(self):
+        return self.ticket.guest_email if self.by_guest else self.author.email
 
 
 class TicketHistory(models.Model):
@@ -136,7 +163,7 @@ class TicketHistory(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     ticket = models.ForeignKey(Ticket, on_delete=models.PROTECT, related_name='history')
-    # Vide quand le système agit seul (fermeture automatique).
+    # Vide quand le système agit seul (fermeture automatique), ou un client sans compte.
     changed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -144,6 +171,7 @@ class TicketHistory(models.Model):
         related_name='+',
         verbose_name='modifié par',
     )
+    by_guest = models.BooleanField('par un client sans compte', default=False)
     field = models.CharField('champ', max_length=50, choices=Field)
     old_value = models.CharField('ancienne valeur', max_length=255, null=True)
     # Vide quand un ticket est désassigné.

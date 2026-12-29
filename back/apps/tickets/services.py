@@ -32,7 +32,30 @@ def create_ticket(
         priority=priority,
         created_by=created_by,
     )
-    _record(ticket, TicketHistory.Field.STATUS, None, ticket.status, created_by)
+    return _open_ticket(ticket)
+
+
+@transaction.atomic
+def create_guest_ticket(
+    *, organization: Organization, name: str, email: str, subject: str, description: str
+) -> Ticket:
+    """Crée un ticket pour une personne sans compte, qui le suivra par un lien reçu par email."""
+    ticket = Ticket.objects.create(
+        organization=organization,
+        number=next_ticket_number(organization),
+        subject=subject,
+        description=description,
+        guest_name=name,
+        guest_email=email,
+    )
+    return _open_ticket(ticket)
+
+
+def _open_ticket(ticket: Ticket) -> Ticket:
+    """Historique, assignation automatique et emails, communs à tous les nouveaux tickets."""
+    organization = ticket.organization
+    by_guest = ticket.created_by is None
+    _record(ticket, TicketHistory.Field.STATUS, None, ticket.status, ticket.created_by, by_guest)
     if organization.auto_assign and (agent := _next_agent(organization)):
         _assign(ticket, agent, changed_by=None)
     notifications.notify_new_ticket(ticket)
@@ -63,25 +86,30 @@ def update_ticket(*, ticket: Ticket, changed_by: User, **changes) -> Ticket:
 
 
 @transaction.atomic
-def change_status(*, ticket: Ticket, new_status: str, changed_by: User | None) -> Ticket:
-    """Applique une transition du workflow. `changed_by` est vide pour une tâche automatique."""
+def change_status(
+    *, ticket: Ticket, new_status: str, changed_by: User | None, by_guest: bool = False
+) -> Ticket:
+    """Applique une transition du workflow.
+
+    `changed_by` est vide pour une tâche automatique, ou pour le client sans compte (`by_guest`).
+    """
     ticket = _lock(ticket)
     old_status = ticket.status
-    role = changed_by.get_role(ticket.organization) if changed_by else state_machine.SYSTEM
-    state_machine.validate(
-        old_status,
-        new_status,
-        role=role,
-        is_author=changed_by is not None and ticket.created_by_id == changed_by.pk,
-    )
+    if by_guest:
+        role, is_author = Membership.Role.CLIENT, True
+    elif changed_by:
+        role, is_author = changed_by.get_role(ticket.organization), ticket.created_by == changed_by
+    else:
+        role, is_author = state_machine.SYSTEM, False
+    state_machine.validate(old_status, new_status, role=role, is_author=is_author)
     ticket.status = new_status
     if new_status == Ticket.Status.RESOLVED:
         ticket.resolved_at = timezone.now()
     elif new_status == Ticket.Status.OPEN:
         ticket.resolved_at = None
     ticket.save(update_fields=['status', 'resolved_at', 'updated_at'])
-    _record(ticket, TicketHistory.Field.STATUS, old_status, new_status, changed_by)
-    notifications.notify_status(ticket, changed_by=changed_by)
+    _record(ticket, TicketHistory.Field.STATUS, old_status, new_status, changed_by, by_guest)
+    notifications.notify_status(ticket, changed_by=changed_by, by_guest=by_guest)
     if old_status == Ticket.Status.NEW and ticket.assigned_to_id is None:
         _assign(ticket, changed_by, changed_by=changed_by)  # l'agent prend le ticket en charge
     return ticket
@@ -119,14 +147,24 @@ def release_tickets(*, organization: Organization, agent: User, changed_by: User
 
 
 @transaction.atomic
-def add_comment(*, ticket: Ticket, author: User, body: str, is_internal: bool = False) -> Comment:
+def add_comment(
+    *, ticket: Ticket, author: User | None, body: str, is_internal: bool = False
+) -> Comment:
+    """Ajoute un commentaire. `author` est vide pour le client sans compte."""
+    ticket = _lock(ticket)
+    if author is None and ticket.created_by_id:  # rattaché à un compte entre-temps
+        raise PermissionDenied('Connectez-vous pour répondre à ce ticket.')
     if is_internal and author.get_role(ticket.organization) not in STAFF_ROLES:
         raise PermissionDenied('Seuls les agents et les admins peuvent écrire un commentaire interne.')
     comment = Comment.objects.create(ticket=ticket, author=author, body=body, is_internal=is_internal)
-    ticket = _lock(ticket)
-    is_answer = ticket.created_by_id == author.pk and not is_internal
+    is_answer = ticket.created_by == author and not is_internal
     if is_answer and ticket.status == Ticket.Status.PENDING:
-        change_status(ticket=ticket, new_status=Ticket.Status.OPEN, changed_by=author)
+        change_status(
+            ticket=ticket,
+            new_status=Ticket.Status.OPEN,
+            changed_by=author,
+            by_guest=comment.by_guest,
+        )
     notifications.notify_comment(comment)
     return comment
 
@@ -193,8 +231,20 @@ def _next_agent(organization: Organization) -> User | None:
     return membership and membership.user
 
 
-def _record(ticket: Ticket, field: str, old_value, new_value, changed_by: User | None) -> None:
+def _record(
+    ticket: Ticket,
+    field: str,
+    old_value,
+    new_value,
+    changed_by: User | None,
+    by_guest: bool = False,
+) -> None:
     if old_value != new_value:
         TicketHistory.objects.create(
-            ticket=ticket, field=field, old_value=old_value, new_value=new_value, changed_by=changed_by
+            ticket=ticket,
+            field=field,
+            old_value=old_value,
+            new_value=new_value,
+            changed_by=changed_by,
+            by_guest=by_guest,
         )
