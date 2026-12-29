@@ -1,3 +1,153 @@
+import uuid
+
+from django.conf import settings
 from django.db import models
 
-# Create your models here.
+from apps.organizations.models import Membership, Organization
+
+
+class ActiveManager(models.Manager):
+    """Masque les objets supprimés logiquement."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(is_deleted=False)
+
+
+class TicketQuerySet(models.QuerySet):
+    def visible_to(self, user, role):
+        """Tickets qu'un membre peut voir selon son rôle : un client ne voit que les siens."""
+        return self.filter(created_by=user) if role == Membership.Role.CLIENT else self
+
+
+class Ticket(models.Model):
+    class Status(models.TextChoices):
+        NEW = 'NEW', 'Nouveau'
+        OPEN = 'OPEN', 'Ouvert'
+        PENDING = 'PENDING', 'En attente du client'
+        RESOLVED = 'RESOLVED', 'Résolu'
+        CLOSED = 'CLOSED', 'Fermé'
+
+    class Priority(models.TextChoices):
+        LOW = 'LOW', 'Basse'
+        MEDIUM = 'MEDIUM', 'Moyenne'
+        HIGH = 'HIGH', 'Haute'
+        URGENT = 'URGENT', 'Urgente'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(
+        Organization, on_delete=models.PROTECT, related_name='tickets', verbose_name='organisation'
+    )
+    number = models.PositiveIntegerField('numéro', editable=False)
+    subject = models.CharField('sujet', max_length=255)
+    description = models.TextField()
+    status = models.CharField('statut', max_length=10, choices=Status, default=Status.NEW)
+    priority = models.CharField('priorité', max_length=10, choices=Priority, default=Priority.MEDIUM)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='created_tickets',
+        verbose_name='créé par',
+    )
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_tickets',
+        verbose_name='assigné à',
+    )
+    created_at = models.DateTimeField('créé le', auto_now_add=True)
+    updated_at = models.DateTimeField('modifié le', auto_now=True)
+    # Sert à la fermeture automatique et au temps moyen de résolution. Vidé à la réouverture.
+    resolved_at = models.DateTimeField('résolu le', null=True, blank=True, editable=False)
+    is_deleted = models.BooleanField('supprimé', default=False)
+
+    objects = ActiveManager.from_queryset(TicketQuerySet)()
+    all_objects = models.Manager()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('organization', 'number'), name='ticket_unique_organization_number'
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status__in=('NEW', 'OPEN', 'PENDING', 'RESOLVED', 'CLOSED')),
+                name='ticket_status_valid',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(priority__in=('LOW', 'MEDIUM', 'HIGH', 'URGENT')),
+                name='ticket_priority_valid',
+            ),
+        ]
+        # Toutes les requêtes filtrent d'abord par organisation.
+        indexes = [
+            models.Index(fields=('organization', 'status'), name='ticket_org_status_idx'),
+            models.Index(fields=('organization', 'priority'), name='ticket_org_priority_idx'),
+            models.Index(fields=('organization', '-created_at'), name='ticket_org_created_idx'),
+        ]
+
+    def __str__(self):
+        return f'{self.reference} – {self.subject}'
+
+    @property
+    def reference(self):
+        return f'TF-{self.number:03d}'
+
+
+class Comment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    ticket = models.ForeignKey(Ticket, on_delete=models.PROTECT, related_name='comments')
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='comments',
+        verbose_name='auteur',
+    )
+    body = models.TextField('texte')
+    is_internal = models.BooleanField('interne', default=False)
+    created_at = models.DateTimeField('créé le', auto_now_add=True)
+    updated_at = models.DateTimeField('modifié le', auto_now=True)
+    is_deleted = models.BooleanField('supprimé', default=False)
+
+    objects = ActiveManager()
+    all_objects = models.Manager()
+
+    class Meta:
+        verbose_name = 'commentaire'
+        indexes = [models.Index(fields=('ticket', 'created_at'), name='comment_ticket_created_idx')]
+
+    def __str__(self):
+        return f'{self.author} sur {self.ticket}'
+
+
+class TicketHistory(models.Model):
+    """Trace d'un changement de statut, de priorité ou d'assignation."""
+
+    class Field(models.TextChoices):
+        STATUS = 'status', 'Statut'
+        PRIORITY = 'priority', 'Priorité'
+        ASSIGNED_TO = 'assigned_to', 'Assignation'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    ticket = models.ForeignKey(Ticket, on_delete=models.PROTECT, related_name='history')
+    # Vide quand le système agit seul (fermeture automatique).
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        related_name='+',
+        verbose_name='modifié par',
+    )
+    field = models.CharField('champ', max_length=50, choices=Field)
+    old_value = models.CharField('ancienne valeur', max_length=255, null=True)
+    # Vide quand un ticket est désassigné.
+    new_value = models.CharField('nouvelle valeur', max_length=255, null=True)
+    created_at = models.DateTimeField('date', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'historique'
+        verbose_name_plural = 'historique'
+        indexes = [models.Index(fields=('ticket', 'created_at'), name='history_ticket_created_idx')]
+
+    def __str__(self):
+        return f'{self.ticket} : {self.field} {self.old_value} → {self.new_value}'
