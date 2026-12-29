@@ -69,3 +69,16 @@ class ChangeStatusSerializer(serializers.Serializer):
 
 class AssignSerializer(serializers.Serializer):
     agent_id = serializers.UUIDField(allow_null=True)
+
+
+class ActiveAgentSerializer(serializers.Serializer):
+    user = UserSerializer()
+    resolved_tickets = serializers.IntegerField()
+
+
+class DashboardSerializer(serializers.Serializer):
+    open_tickets = serializers.IntegerField()
+    tickets_by_status = serializers.DictField(child=serializers.IntegerField())
+    open_tickets_by_priority = serializers.DictField(child=serializers.IntegerField())
+    average_resolution_hours = serializers.FloatField(allow_null=True)
+    most_active_agents = ActiveAgentSerializer(many=True)

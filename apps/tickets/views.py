@@ -1,4 +1,5 @@
 from django.db.models import Case, IntegerField, Value, When
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, generics, mixins, permissions
@@ -7,7 +8,7 @@ from rest_framework.response import Response
 from apps.organizations.permissions import IsOrgAdmin, IsOrgStaff
 from apps.organizations.views import OrganizationScopedMixin
 
-from . import services
+from . import reports, services
 from .filters import TicketFilter
 from .models import Comment, Ticket
 from .permissions import CanEditTicket
@@ -15,6 +16,7 @@ from .serializers import (
     AssignSerializer,
     ChangeStatusSerializer,
     CommentSerializer,
+    DashboardSerializer,
     TicketDetailSerializer,
     TicketSerializer,
     TimelineEntrySerializer,
@@ -35,8 +37,8 @@ class TicketScopedMixin(OrganizationScopedMixin):
         )
 
 
-class TicketListCreateView(TicketScopedMixin, generics.ListCreateAPIView):
-    """Liste les tickets visibles, ou en crée un."""
+class TicketListView(TicketScopedMixin, generics.ListAPIView):
+    """Liste les tickets visibles, avec filtres, recherche et tri."""
 
     serializer_class = TicketSerializer
     filter_backends = (DjangoFilterBackend, filters.SearchFilter)
@@ -51,10 +53,36 @@ class TicketListCreateView(TicketScopedMixin, generics.ListCreateAPIView):
         )
         return super().get_queryset().annotate(priority_rank=rank).order_by('-created_at', '-number')
 
+
+class TicketListCreateView(TicketListView, generics.ListCreateAPIView):
+    """Liste les tickets visibles, ou en crée un."""
+
     def perform_create(self, serializer):
         serializer.instance = services.create_ticket(
             organization=self.organization, created_by=self.request.user, **serializer.validated_data
         )
+
+
+class TicketExportView(TicketListView):
+    """Exporte au format CSV les tickets de la liste, avec les mêmes filtres."""
+
+    permission_classes = (permissions.IsAuthenticated, IsOrgStaff)
+
+    def get(self, request, *args, **kwargs):
+        response = HttpResponse(content_type='text/csv; charset=utf-8')
+        response['Content-Disposition'] = f'attachment; filename="tickets-{self.organization.slug}.csv"'
+        reports.write_csv(self.filter_queryset(self.get_queryset()), response)
+        return response
+
+
+class DashboardView(OrganizationScopedMixin, generics.GenericAPIView):
+    """Statistiques de l'organisation."""
+
+    permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
+    serializer_class = DashboardSerializer
+
+    def get(self, request, *args, **kwargs):
+        return Response(self.get_serializer(reports.get_dashboard(self.organization)).data)
 
 
 class TicketDetailView(TicketScopedMixin, generics.RetrieveUpdateDestroyAPIView):
