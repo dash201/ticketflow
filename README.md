@@ -177,6 +177,35 @@ Tous les endpoints sont préfixés par `/api/v1/`. La documentation interactive 
 Une organisation dont on n'est pas membre répond 404, pour ne pas révéler qu'elle existe. Un rôle insuffisant répond 403.
 
 
+### Exemple
+
+```bash
+API=http://localhost:8000/api/v1
+
+# Se connecter avec un compte de démo : la réponse contient access et refresh
+curl -X POST "$API/auth/login/" -H "Content-Type: application/json" \
+  -d '{"email": "agent1@acme.example.com", "password": "Demo-ticketflow-2026"}'
+
+# Lister les tickets urgents (ACCESS : le token access reçu)
+curl "$API/organizations/acme/tickets/?priority=URGENT" -H "Authorization: Bearer $ACCESS"
+```
+
+Toutes les opérations ont leur exemple dans [docs/exemples-curl.md](./docs/exemples-curl.md).
+
+## Contribuer
+
+1. Créer une branche à partir de `main`.
+2. Écrire un test qui échoue, puis le code qui le fait passer. La logique métier va dans `services.py`, pas dans les vues.
+3. Vérifier avant de committer :
+
+```bash
+ruff check .
+python manage.py makemigrations --check --dry-run
+pytest
+```
+
+La CI relance ces contrôles avec PostgreSQL, puis démarre tout l'environnement Docker.
+
 ## Documentation technique
 
 La conception complète du projet est documentée dans 3 fichiers :
@@ -190,4 +219,4 @@ La conception complète du projet est documentée dans 3 fichiers :
 
 ## Licence
 
-MIT
+[MIT](./LICENSE)
