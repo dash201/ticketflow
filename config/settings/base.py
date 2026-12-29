@@ -16,7 +16,7 @@ from datetime import timedelta
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 # Quick-start development settings - unsuitable for production
@@ -45,9 +45,15 @@ INSTALLED_APPS = [
     #Third-party apps
     'rest_framework',                # DRF — couche API
     'rest_framework_simplejwt',      # auth JWT
+    'rest_framework_simplejwt.token_blacklist',  # requis par BLACKLIST_AFTER_ROTATION
     'corsheaders',                   # CORS pour les SPAs
     'django_filters',                # filtrage sur querysets
     'drf_spectacular',               # doc OpenAPI
+
+    #Local apps
+    'apps.accounts',                 # utilisateurs et authentification
+    'apps.organizations',            # organisations et membres
+    'apps.tickets',                  # tickets, commentaires, historique
 ]
 
 MIDDLEWARE = [
@@ -111,7 +117,7 @@ SIMPLE_JWT = {
 ROOT_URLCONF = 'config.urls'
 
 # ─── USER MODEL ──────────────────────────────────────────
-AUTH_USER_MODEL = 'users.User'   # AVANT la première migration !
+AUTH_USER_MODEL = 'accounts.User'   # AVANT la première migration !
 
 TEMPLATES = [
     {
@@ -156,7 +162,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'fr-fr'
 
-TIME_ZONE = 'UTC+1'
+TIME_ZONE = 'Africa/Lagos'  # UTC+1 toute l'année (Afrique centrale - Ouest)
 
 USE_I18N = True
 
