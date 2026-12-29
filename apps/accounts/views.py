@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -9,7 +10,9 @@ from .serializers import (
     PasswordResetConfirmSerializer,
     PasswordResetSerializer,
     ProfileSerializer,
+    RegisterResponseSerializer,
     RegisterSerializer,
+    TokenPairSerializer,
     UserSerializer,
 )
 
@@ -21,6 +24,7 @@ class RegisterView(generics.GenericAPIView):
     permission_classes = (permissions.AllowAny,)
     serializer_class = RegisterSerializer
 
+    @extend_schema(responses={201: RegisterResponseSerializer})
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -40,6 +44,7 @@ class LogoutView(generics.GenericAPIView):
 
     serializer_class = LogoutSerializer
 
+    @extend_schema(responses={204: None})
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -52,6 +57,7 @@ class ChangePasswordView(generics.GenericAPIView):
 
     serializer_class = ChangePasswordSerializer
 
+    @extend_schema(responses=TokenPairSerializer)
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -70,6 +76,7 @@ class PasswordResetView(generics.GenericAPIView):
     throttle_scope = 'password_reset'
     serializer_class = PasswordResetSerializer
 
+    @extend_schema(responses={204: None})
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -84,6 +91,7 @@ class PasswordResetConfirmView(generics.GenericAPIView):
     permission_classes = (permissions.AllowAny,)
     serializer_class = PasswordResetConfirmSerializer
 
+    @extend_schema(responses={204: None})
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)

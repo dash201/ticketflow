@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounts.serializers import UserSerializer
@@ -42,8 +43,18 @@ class HistorySerializer(serializers.ModelSerializer):
         fields = ('id', 'author', 'old_value', 'new_value', 'created_at')
 
 
-class TimelineEntrySerializer(serializers.BaseSerializer):
-    """Une entrée de l'historique. `type` vaut comment, status, priority ou assigned_to."""
+class TimelineEntrySerializer(serializers.Serializer):
+    """Une entrée de l'historique : un commentaire, ou un changement avec ses valeurs."""
+
+    type = serializers.ChoiceField(choices=('comment', *TicketHistory.Field.values))
+    id = serializers.UUIDField()
+    author = UserSerializer(allow_null=True)
+    created_at = serializers.DateTimeField()
+    body = serializers.CharField(required=False)
+    is_internal = serializers.BooleanField(required=False)
+    updated_at = serializers.DateTimeField(required=False)
+    old_value = serializers.CharField(required=False, allow_null=True)
+    new_value = serializers.CharField(required=False, allow_null=True)
 
     def to_representation(self, instance):
         if isinstance(instance, Comment):
@@ -57,6 +68,7 @@ class TicketDetailSerializer(TicketSerializer):
     class Meta(TicketSerializer.Meta):
         fields = (*TicketSerializer.Meta.fields, 'timeline')
 
+    @extend_schema_field(TimelineEntrySerializer(many=True))
     def get_timeline(self, ticket):
         role = self.context['view'].organization.role
         entries = services.get_timeline(ticket=ticket, role=role)

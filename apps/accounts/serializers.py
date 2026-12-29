@@ -49,11 +49,11 @@ class ProfileSerializer(UserSerializer):
         # Sans cette vérification, un token volé suffirait pour prendre le contrôle du compte :
         # changer l'email, puis demander un nouveau mot de passe.
         current_password = attrs.pop('current_password', '')
-        if attrs.get('email', self.instance.email) != self.instance.email:
-            if not self.instance.check_password(current_password):
-                raise serializers.ValidationError(
-                    {'current_password': "Mot de passe actuel requis pour changer d'email."}
-                )
+        email_changes = attrs.get('email', self.instance.email) != self.instance.email
+        if email_changes and not self.instance.check_password(current_password):
+            raise serializers.ValidationError(
+                {'current_password': "Mot de passe actuel requis pour changer d'email."}
+            )
         return attrs
 
 
@@ -70,6 +70,15 @@ class RegisterSerializer(UserSerializer):
         user = User(**{key: value for key, value in attrs.items() if key != 'password'})
         check_password_strength(password, user=user, field='password')
         return attrs
+
+
+class TokenPairSerializer(serializers.Serializer):
+    access = serializers.CharField()
+    refresh = serializers.CharField()
+
+
+class RegisterResponseSerializer(TokenPairSerializer):
+    user = UserSerializer()
 
 
 class ChangePasswordSerializer(serializers.Serializer):

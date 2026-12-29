@@ -1,9 +1,10 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, mixins, permissions, status
 from rest_framework.response import Response
 
 from . import services
-from .models import Membership, Organization
+from .models import Invitation, Membership, Organization
 from .permissions import IsOrgAdmin, IsOrgStaff
 from .serializers import (
     AcceptInvitationSerializer,
@@ -33,6 +34,7 @@ class OrganizationScopedMixin:
 class OrganizationListCreateView(generics.ListCreateAPIView):
     """Liste les organisations de l'utilisateur connecté, ou en crée une."""
 
+    queryset = Organization.objects.none()  # pour la documentation OpenAPI
     search_fields = ('name', 'slug')
     ordering_fields = ('name', 'created_at')
 
@@ -41,6 +43,10 @@ class OrganizationListCreateView(generics.ListCreateAPIView):
 
     def get_serializer_class(self):
         return CreateOrganizationSerializer if self.request.method == 'POST' else OrganizationSerializer
+
+    @extend_schema(responses={201: OrganizationSerializer})
+    def post(self, request, *args, **kwargs):
+        return self.create(request, *args, **kwargs)
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -54,6 +60,7 @@ class OrganizationListCreateView(generics.ListCreateAPIView):
 class OrganizationDetailView(generics.RetrieveUpdateAPIView):
     """Affiche une organisation à ses membres. Seuls ses admins peuvent la modifier."""
 
+    queryset = Organization.objects.none()
     serializer_class = OrganizationSerializer
     http_method_names = ('get', 'patch', 'head', 'options')
     lookup_field = 'slug'
@@ -72,6 +79,7 @@ class MemberListView(OrganizationScopedMixin, generics.ListAPIView):
     """Liste les membres de l'organisation."""
 
     permission_classes = (permissions.IsAuthenticated, IsOrgStaff)
+    queryset = Membership.objects.none()
     serializer_class = MembershipSerializer
     filterset_fields = ('role',)
     search_fields = ('user__email', 'user__first_name', 'user__last_name')
@@ -86,6 +94,7 @@ class MemberDetailView(
 ):
     """Change le rôle d'un membre, ou le retire de l'organisation."""
 
+    queryset = Membership.objects.none()
     permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
     serializer_class = MembershipSerializer
 
@@ -113,6 +122,7 @@ class InviteView(OrganizationScopedMixin, generics.GenericAPIView):
     permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
     serializer_class = InviteSerializer
 
+    @extend_schema(responses={201: InvitationSerializer})
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -125,6 +135,7 @@ class InviteView(OrganizationScopedMixin, generics.GenericAPIView):
 class InvitationListView(OrganizationScopedMixin, generics.ListAPIView):
     """Liste les invitations en attente, y compris celles qui ont expiré."""
 
+    queryset = Invitation.objects.none()
     permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
     serializer_class = InvitationSerializer
 
@@ -135,6 +146,7 @@ class InvitationListView(OrganizationScopedMixin, generics.ListAPIView):
 class InvitationDetailView(OrganizationScopedMixin, generics.DestroyAPIView):
     """Annule une invitation en attente."""
 
+    queryset = Invitation.objects.none()
     permission_classes = (permissions.IsAuthenticated, IsOrgAdmin)
     serializer_class = InvitationSerializer
 
@@ -147,6 +159,7 @@ class AcceptInvitationView(generics.GenericAPIView):
 
     serializer_class = AcceptInvitationSerializer
 
+    @extend_schema(responses=OrganizationSerializer)
     def post(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)

@@ -59,6 +59,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # sert les fichiers statiques de l'admin
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -174,6 +175,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # ─── FRONTEND ─────────────────────────────────────────────
 # Base des liens envoyés par email (ex. {FRONTEND_URL}/invitations/{token})
@@ -191,4 +193,14 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'apps.tickets.tasks.close_resolved_tickets',
         'schedule': crontab(minute=0),  # toutes les heures
     },
+}
+
+# ─── DOCUMENTATION OPENAPI ────────────────────────────────
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'TicketFlow',
+    'DESCRIPTION': 'API de gestion de tickets de support, avec un espace isolé par organisation.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,  # sépare les champs à envoyer de ceux reçus
+    'ENUM_NAME_OVERRIDES': {'TicketStatusEnum': 'apps.tickets.models.Ticket.Status'},
 }

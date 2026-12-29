@@ -2,6 +2,8 @@ from django.db.models import Case, IntegerField, Value, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import filters, generics, mixins, permissions
 from rest_framework.response import Response
 
@@ -27,6 +29,7 @@ from .serializers import (
 class TicketScopedMixin(OrganizationScopedMixin):
     """Limite la vue aux tickets de l'organisation que l'utilisateur a le droit de voir."""
 
+    queryset = Ticket.objects.none()  # pour la documentation OpenAPI
     lookup_field = 'number'
 
     def get_queryset(self):
@@ -67,7 +70,9 @@ class TicketExportView(TicketListView):
     """Exporte au format CSV les tickets de la liste, avec les mêmes filtres."""
 
     permission_classes = (permissions.IsAuthenticated, IsOrgStaff)
+    pagination_class = None
 
+    @extend_schema(responses={(200, 'text/csv'): OpenApiTypes.BINARY})
     def get(self, request, *args, **kwargs):
         response = HttpResponse(content_type='text/csv; charset=utf-8')
         response['Content-Disposition'] = f'attachment; filename="tickets-{self.organization.slug}.csv"'
@@ -111,6 +116,7 @@ class TicketStatusView(TicketScopedMixin, generics.GenericAPIView):
 
     serializer_class = ChangeStatusSerializer
 
+    @extend_schema(responses=TicketSerializer)
     def patch(self, request, *args, **kwargs):
         ticket = self.get_object()
         serializer = self.get_serializer(data=request.data)
@@ -127,6 +133,7 @@ class TicketAssignView(TicketScopedMixin, generics.GenericAPIView):
     permission_classes = (permissions.IsAuthenticated, IsOrgStaff)
     serializer_class = AssignSerializer
 
+    @extend_schema(responses=TicketSerializer)
     def patch(self, request, *args, **kwargs):
         ticket = self.get_object()
         serializer = self.get_serializer(data=request.data)
@@ -142,6 +149,7 @@ class TicketTimelineView(TicketScopedMixin, generics.GenericAPIView):
 
     serializer_class = TimelineEntrySerializer
 
+    @extend_schema(responses=TimelineEntrySerializer(many=True))
     def get(self, request, *args, **kwargs):
         entries = services.get_timeline(ticket=self.get_object(), role=self.organization.role)
         return Response(self.get_serializer(entries, many=True).data)
@@ -149,6 +157,8 @@ class TicketTimelineView(TicketScopedMixin, generics.GenericAPIView):
 
 class CommentScopedMixin(OrganizationScopedMixin):
     """Charge dans `self.ticket` un ticket visible, et limite la vue à ses commentaires visibles."""
+
+    queryset = Comment.objects.none()
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
