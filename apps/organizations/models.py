@@ -4,6 +4,12 @@ from django.conf import settings
 from django.db import models
 
 
+class OrganizationQuerySet(models.QuerySet):
+    def for_user(self, user):
+        """Organisations dont l'utilisateur est membre, avec son rôle dans `role`."""
+        return self.filter(memberships__user=user).annotate(role=models.F('memberships__role'))
+
+
 class Organization(models.Model):
     """Espace isolé d'un client de la plateforme : toutes ses données y sont rattachées."""
 
@@ -26,6 +32,8 @@ class Organization(models.Model):
     auto_assign = models.BooleanField('assignation automatique', default=False)
     created_at = models.DateTimeField('créée le', auto_now_add=True)
     updated_at = models.DateTimeField('modifiée le', auto_now=True)
+
+    objects = OrganizationQuerySet.as_manager()
 
     class Meta:
         verbose_name = 'organisation'
