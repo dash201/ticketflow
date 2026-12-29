@@ -30,10 +30,10 @@ def generate_slug(name: str) -> str:
 
 
 @transaction.atomic
-def create_organization(*, owner: User, name: str, slug: str = '', auto_assign: bool = False) -> Organization:
+def create_organization(*, owner: User, name: str, slug: str = '', **preferences) -> Organization:
     """Crée une organisation dont le créateur est propriétaire et ADMIN."""
     organization = Organization.objects.create(
-        name=name, slug=slug or generate_slug(name), owner=owner, auto_assign=auto_assign
+        name=name, slug=slug or generate_slug(name), owner=owner, **preferences
     )
     Membership.objects.create(user=owner, organization=organization, role=Membership.Role.ADMIN)
     return organization

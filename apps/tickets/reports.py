@@ -2,10 +2,11 @@
 
 import csv
 from collections.abc import Iterable
+from datetime import datetime
 from typing import TextIO
+from zoneinfo import ZoneInfo
 
 from django.db.models import Avg, Count, F, QuerySet
-from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.organizations.models import Organization
@@ -48,7 +49,8 @@ def _most_active_agents(tickets: QuerySet, limit: int = 5) -> list[dict]:
     return [{'user': users[row['assigned_to']], 'resolved_tickets': row['resolved']} for row in counts]
 
 
-def write_csv(tickets: Iterable[Ticket], file: TextIO) -> None:
+def write_csv(organization: Organization, tickets: Iterable[Ticket], file: TextIO) -> None:
+    timezone = ZoneInfo(organization.timezone)
     file.write('\ufeff')  # sans cette marque, Excel affiche mal les accents
     writer = csv.writer(file, delimiter=';')
     writer.writerow(CSV_HEADER)
@@ -60,13 +62,13 @@ def write_csv(tickets: Iterable[Ticket], file: TextIO) -> None:
             ticket.get_priority_display(),
             ticket.created_by.email,
             ticket.assigned_to.email if ticket.assigned_to else '',
-            _format_date(ticket.created_at),
-            _format_date(ticket.resolved_at),
+            _format_date(ticket.created_at, timezone),
+            _format_date(ticket.resolved_at, timezone),
         )])
 
 
-def _format_date(value) -> str:
-    return timezone.localtime(value).strftime('%Y-%m-%d %H:%M') if value else ''
+def _format_date(value: datetime | None, timezone: ZoneInfo) -> str:
+    return value.astimezone(timezone).strftime('%Y-%m-%d %H:%M') if value else ''
 
 
 def _safe(value: str) -> str:

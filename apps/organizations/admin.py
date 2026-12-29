@@ -12,7 +12,8 @@ class MembershipInline(admin.TabularInline):
 
 @admin.register(Organization)
 class OrganizationAdmin(admin.ModelAdmin):
-    list_display = ('name', 'slug', 'owner', 'created_at')
+    list_display = ('name', 'slug', 'plan', 'owner', 'created_at')
+    list_filter = ('plan',)
     list_select_related = ('owner',)
     search_fields = ('name', 'slug', 'owner__email')
     prepopulated_fields = {'slug': ('name',)}

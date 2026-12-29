@@ -1,6 +1,8 @@
 import csv
 import io
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+
+from apps.tickets.models import Ticket
 
 from .base import TicketAPITestCase, detail_url
 
@@ -84,6 +86,18 @@ class ExportTests(TicketAPITestCase):
             self.create_ticket()
 
         self.assertEqual(len(self.rows()), 25)
+
+    def test_dates_use_the_timezone_of_the_organization(self):
+        ticket = self.create_ticket()
+        Ticket.objects.filter(pk=ticket.pk).update(created_at=datetime(2026, 7, 1, 23, 30, tzinfo=UTC))
+
+        for timezone, expected in (
+            ('Africa/Lagos', '2026-07-02 00:30'), ('America/New_York', '2026-07-01 19:30'),
+        ):
+            with self.subTest(timezone=timezone):
+                self.acme.timezone = timezone
+                self.acme.save()
+                self.assertEqual(self.rows()[0]['Créé le'], expected)
 
     def test_formulas_are_neutralized(self):
         for start in '=+-@\t':

@@ -1,7 +1,20 @@
 import uuid
+from zoneinfo import available_timezones
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
+
+
+def validate_timezone(value):
+    if value not in available_timezones():
+        raise ValidationError('Fuseau horaire inconnu. Exemple : Africa/Lagos.')
+
+
+def validate_https(value):
+    # Une fonction, car DRF ignore les URLValidator déclarés sur un modèle.
+    if not value.startswith('https://'):
+        raise ValidationError("L'adresse doit commencer par https://.")
 
 
 class OrganizationQuerySet(models.QuerySet):
@@ -12,6 +25,15 @@ class OrganizationQuerySet(models.QuerySet):
 
 class Organization(models.Model):
     """Espace isolé d'un client de la plateforme : toutes ses données y sont rattachées."""
+
+    class Plan(models.TextChoices):
+        FREE = 'FREE', 'Free'
+        PRO = 'PRO', 'Pro'
+        ENTERPRISE = 'ENTERPRISE', 'Enterprise'
+
+    class Language(models.TextChoices):
+        FRENCH = 'fr', 'Français'
+        ENGLISH = 'en', 'Anglais'
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField('nom', max_length=100)
@@ -29,7 +51,24 @@ class Organization(models.Model):
         related_name='organizations',
         verbose_name='membres',
     )
+    # Change seulement depuis l'admin Django : une organisation ne choisit pas son plan elle-même.
+    plan = models.CharField(max_length=10, choices=Plan, default=Plan.FREE)
     auto_assign = models.BooleanField('assignation automatique', default=False)
+    logo_url = models.URLField('logo', max_length=500, blank=True, validators=[validate_https])
+    timezone = models.CharField(
+        'fuseau horaire',
+        max_length=50,
+        default='Africa/Lagos',
+        validators=[validate_timezone],
+        help_text="Utilisé pour les dates de l'export CSV.",
+    )
+    language = models.CharField(
+        'langue par défaut',
+        max_length=2,
+        choices=Language,
+        default=Language.FRENCH,
+        help_text="Langue à afficher par le frontend. Les messages de l'API restent en français.",
+    )
     created_at = models.DateTimeField('créée le', auto_now_add=True)
     updated_at = models.DateTimeField('modifiée le', auto_now=True)
 

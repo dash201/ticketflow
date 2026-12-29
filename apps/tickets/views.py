@@ -76,7 +76,7 @@ class TicketExportView(TicketListView):
     def get(self, request, *args, **kwargs):
         response = HttpResponse(content_type='text/csv; charset=utf-8')
         response['Content-Disposition'] = f'attachment; filename="tickets-{self.organization.slug}.csv"'
-        reports.write_csv(self.filter_queryset(self.get_queryset()), response)
+        reports.write_csv(self.organization, self.filter_queryset(self.get_queryset()), response)
         return response
 
 

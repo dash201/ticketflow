@@ -150,3 +150,44 @@ class AuthenticationTests(OrganizationAPITestCase):
             with self.subTest(method=method, url=url):
                 response = getattr(self.client, method)(url)
                 self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class SettingsTests(OrganizationAPITestCase):
+    def test_default_settings(self):
+        data = self.client.post(LIST_URL, {'name': 'Acme'}).json()
+
+        self.assertEqual(
+            {field: data[field] for field in ('plan', 'logo_url', 'timezone', 'language')},
+            {'plan': 'FREE', 'logo_url': '', 'timezone': 'Africa/Lagos', 'language': 'fr'},
+        )
+
+    def test_admin_chooses_the_settings(self):
+        settings = {
+            'logo_url': 'https://example.com/logo.png', 'timezone': 'Europe/Paris', 'language': 'en',
+        }
+        created = self.client.post(LIST_URL, {'name': 'Acme', **settings})
+        self.create_organization('globex', ADMIN=self.alice)
+        updated = self.client.patch(detail_url('globex'), settings)
+
+        for response, expected in ((created, 201), (updated, 200)):
+            self.assertEqual(response.status_code, expected)
+            self.assertEqual(settings, {field: response.json()[field] for field in settings})
+
+    def test_invalid_settings_are_rejected(self):
+        self.create_organization('acme', ADMIN=self.alice)
+
+        for field, value in (
+            ('timezone', 'Mars/Olympus'), ('timezone', '../etc/passwd'), ('timezone', ''),
+            ('language', 'xx'), ('logo_url', 'http://example.com/logo.png'), ('logo_url', 'javascript:x'),
+        ):
+            with self.subTest(field=field, value=value):
+                response = self.client.patch(detail_url('acme'), {field: value}, format='json')
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(field, response.json())
+
+    def test_admins_cannot_upgrade_their_own_plan(self):
+        created = self.client.post(LIST_URL, {'name': 'Acme', 'plan': 'ENTERPRISE'})
+        updated = self.client.patch(detail_url('acme'), {'plan': 'ENTERPRISE'})
+
+        self.assertEqual((created.json()['plan'], updated.json()['plan']), ('FREE', 'FREE'))

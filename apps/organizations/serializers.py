@@ -5,6 +5,9 @@ from apps.accounts.serializers import UserSerializer
 
 from .models import Invitation, Membership, Organization
 
+# Réglages que l'admin d'une organisation peut choisir.
+SETTINGS_FIELDS = ('auto_assign', 'logo_url', 'timezone', 'language')
+
 
 class OrganizationSerializer(serializers.ModelSerializer):
     # Rôle de l'utilisateur connecté, fourni par Organization.objects.for_user().
@@ -12,8 +15,9 @@ class OrganizationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Organization
-        fields = ('id', 'name', 'slug', 'auto_assign', 'role', 'created_at', 'updated_at')
-        read_only_fields = ('slug',)  # le slug est dans les URL : le changer casserait les liens
+        fields = ('id', 'name', 'slug', 'plan', *SETTINGS_FIELDS, 'role', 'created_at', 'updated_at')
+        # Le slug est dans les URL : le changer casserait les liens.
+        read_only_fields = ('slug', 'plan')
 
 
 class CreateOrganizationSerializer(serializers.ModelSerializer):
@@ -22,7 +26,7 @@ class CreateOrganizationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Organization
-        fields = ('name', 'slug', 'auto_assign')
+        fields = ('name', 'slug', *SETTINGS_FIELDS)
 
     def validate_slug(self, value):
         slug = value.lower()
